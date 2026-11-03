@@ -61,6 +61,8 @@ cmm_peephole_engine.ml
 cmm_peephole_engine.mli
 debug/**/*.ml
 debug/**/*.mli
+ebpf/*.ml
+ebpf/*.mli
 emitaux.ml
 emitaux.mli
 generic_fns.ml
