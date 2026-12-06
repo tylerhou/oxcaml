@@ -61,16 +61,6 @@ module T = struct
 
     let[@inline] reg_class = function
       | R0 | R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 | R9 | R10 -> Int64
-
-    let[@inline] registers = function
-      | Int64 -> [| R0; R1; R2; R3; R4; R5; R6; R7; R8; R9; R10 |]
-
-    let[@inline] available_registers = function
-      (* r10 is a read-only register that stores the frame base pointer *)
-      | Int64 -> [| R0; R1; R2; R3; R4; R5; R6; R7; R8; R9 |]
-
-    let num_available_registers reg_class =
-      Array.length (available_registers reg_class)
   end
 
   let check_typ_reg_class typ phys_reg =
@@ -87,6 +77,22 @@ module T = struct
     check_typ_reg_class typ phys_reg;
     Phys_reg.name phys_reg
 
+  let[@inline] registers = function
+    | Int64 -> [| R0; R1; R2; R3; R4; R5; R6; R7; R8; R9; R10 |]
+
+  let[@inline] available_registers = function
+    (* r10 is a read-only register that stores the frame base pointer *)
+    | Int64 -> [| R0; R1; R2; R3; R4; R5; R6; R7; R8; R9 |]
+
+  let num_available_registers reg_class =
+    Array.length (available_registers reg_class)
+
+  let first_in_class reg_class = Phys_reg.to_int (registers reg_class).(0)
+
+  let index_in_class phys_reg =
+    let reg_class = Phys_reg.reg_class phys_reg in
+    Phys_reg.to_int phys_reg - first_in_class reg_class
+
   let[@ocamlformat "disable"] dwarf_reg_number typ phys_reg =
     check_typ_reg_class typ phys_reg;
     match Reg_class.of_machtype typ with
@@ -98,3 +104,4 @@ module T = struct
 end
 
 include T
+module Reg_class_tbl = Regs_utils.Make_reg_class_tbl (T)
