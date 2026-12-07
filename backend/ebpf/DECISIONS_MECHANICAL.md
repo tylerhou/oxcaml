@@ -165,3 +165,14 @@ Required by `emit.mli`. All do nothing, so no assembly is produced yet.
 ### `register_expect_asm_callback`, `expect_asm_whole_function`
 Required by `emit.mli`; only used by `%%expect_asm` tests. A no-op and
 `ref false`, as on arm64.
+
+## proc.ml, cfg_selection.ml (stubs)
+
+Every function calls `not_implemented`, which fails with
+"eBPF: <Module>.<function> is not implemented". Values that are read when
+the compiler starts get placeholders: `loc_exn_bucket = Reg.dummy`, `0` for
+the integers and `[||]` for the register arrays. `type slot_offset` is copied
+from `proc.mli`. The `cfg_selection.ml` stubs have type annotations because
+shared code relies on their result types to resolve constructors such as
+`Constrained` and `Within_range`. The real implementations are on the
+`ebpf-nonmechanical` branch.
