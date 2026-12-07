@@ -72,3 +72,78 @@
       -o
       count_exec.o)))
    (diff count_exec.llvm-mc.expected count_exec.llvm-mc))))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (targets external_call.s)
+ (deps external_call.ml)
+ (action
+  (run
+   %{dep:../../../boot_ocamlopt.exe}
+   -nostdlib
+   -nopervasives
+   -O3
+   -S
+   -c
+   %{deps})))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (diff external_call.s.expected external_call.s)))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-stdout-to
+    external_call.clang.body
+    (run sh %{dep:body.sh} %{dep:external_call.clang.s} external_call))
+   (with-stdout-to
+    external_call.body
+    (run
+     sh
+     %{dep:body.sh}
+     %{dep:external_call.s}
+     "camlExternal_call__external_call_[0-9_]+_code"))
+   (with-stdout-to
+    external_call.body.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      external_call.clang.body
+      external_call.body)))
+   (diff external_call.body.diff.expected external_call.body.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-outputs-to
+    external_call.llvm-mc
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      llvm-mc
+      -triple
+      bpfel
+      -filetype=obj
+      %{dep:external_call.s}
+      -o
+      external_call.o)))
+   (diff external_call.llvm-mc.expected external_call.llvm-mc))))

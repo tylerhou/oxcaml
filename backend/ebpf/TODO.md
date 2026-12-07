@@ -7,6 +7,60 @@ crashing on `tests/count_exec.ml`; most are not correct in general. A fuller
 `emit.ml` is on the `ebpf-nonmechanical` branch, with its rationale in
 `DECISIONS_NONMECHANICAL.md`.
 
+## Priorities
+
+Ranked by what most limits real, loadable eBPF programs. Items near the top
+block the ones below them or silently produce wrong code. The sections after
+this one have the details.
+
+1. **Loadable output.** Nothing we generate can be loaded by libbpf, so
+   nothing can be tested for correctness. Needs:
+   - a way to mark an OCaml function as a program entry point with its section
+     name (`SEC("tracepoint/...")`), and a `license` section;
+   - helper calls by number (`call 5`), not by name;
+   - no OCaml-only data (module block, closures, `gc_roots`, `caml_curry*`
+     references, `.data` relocations to code).
+
+   This also allows running tests (`BPF_PROG_TEST_RUN` or a userspace
+   interpreter) instead of only diffing text.
+2. **Calls clobber r0-r5** (`destroyed_at_*`, `is_destruction_point`). Values
+   live across a helper call can be silently corrupted. Small; test with a
+   value live across two calls of a 64-bit helper.
+3. **Comparisons, branches and labels** (`is_immediate_test`, emit for
+   conditional branches, `goto` and labels). Almost every program has an
+   `if`, and the verifier requires checks such as testing a map lookup's
+   result for null.
+4. **Stack frames and spills** (`frame_required`, `frame_size`,
+   `slot_offset`, `initial_stack_offset`, `prologue_required`). Functions
+   with more than about 9 live values break, and helpers such as map lookups
+   take pointers to keys on the stack.
+5. **Maps** (BTF map definitions in a `.maps` section, pointer arguments to
+   helpers). Maps are how programs share data with user space and keep state
+   per key, beyond `[@@static]` globals.
+6. **The rest of the integer instructions**: `-`, `&`, `|`, `^`, shifts,
+   division and modulo; two-address constraints in selection (the emit
+   workaround is only correct for commutative operations); 32-bit
+   immediates; the 16-bit offset range check.
+7. **Smaller loads and stores** (`u8`/`u16`/`u32`, sign extension). The
+   program context and packet data are mostly 32-bit or smaller fields.
+8. **`operation_supported` and `expression_supported`**, so unsupported OCaml
+   features (floats, allocation, atomics, ...) give a clear error during
+   selection instead of a "not implemented" crash or a failure in emit.
+9. **OCaml-to-OCaml calls** (BPF-to-BPF: `loc_arguments`,
+   `loc_results_call`, `call` to a local function). Flambda's `-O3`
+   inlining covers many cases until then.
+10. **32-bit helper results** (zero- and sign-extension), e.g.
+    `bpf_get_prandom_u32`.
+11. **Proper target description** (a `BPF` architecture in `Target_system`,
+    `Config.architecture = "ebpf"`), for the arm64-flavored directives,
+    symbol encoding and section flags. Not urgent while `llvm-mc` accepts the
+    output.
+
+Lower priority, or probably never supported: `Ibswap`, `Csel`, tail calls
+(through program-array maps), exceptions, closures and indirect calls,
+floats and vectors, atomics (these move up once maps work, for lock-free
+counters).
+
 ## proc.ml
 
 ### Minimal implementations that are wrong in general
@@ -78,10 +132,19 @@ crashing on `tests/count_exec.ml`; most are not correct in general. A fuller
 ## emit.ml
 
 - Supported: integer and symbol constants, 64-bit loads/stores (`Word_int`,
-  `Word_val`), `+` and `*`, moves, `exit`. Everything else fails with
-  "eBPF: this instruction is unsupported": other ALU operations, comparisons,
-  branches and labels, switches, calls (`call`, tail calls), sub-word
-  loads/stores (`u8`/`u16`/`u32`, sign extension), `Ibswap`, `Csel`.
+  `Word_val`), `+` and `*`, moves, external calls (`call <name>`), `exit`.
+  Everything else fails with "eBPF: this instruction is unsupported": other
+  ALU operations, comparisons, branches and labels, switches, OCaml calls
+  and tail calls, sub-word loads/stores (`u8`/`u16`/`u32`, sign extension),
+  `Ibswap`, `Csel`.
+- External calls are emitted by name (`call bpf_ktime_get_ns`); BPF
+  helpers must be called by number (`call 5`). The `unit` argument of a
+  helper with no arguments is still passed (`r1 = 1`).
+- Helpers returning 32-bit values (e.g. `bpf_get_prandom_u32`, `__u32`) need
+  a 32-bit OCaml result type and zero- or sign-extension, as clang does
+  (`r0 <<= 32; r0 >>= 32`, or `r0 = w0` with `-mcpu=v3`). Neither is
+  supported yet; declaring such a helper as returning `int64` trusts the
+  upper 32 bits of `r0`.
 - Three-address ALU forms are emitted as `rD = rA; rD op= rB`, or
   `rD op= rA` when `rD` is `rB`. The second is only correct for commutative
   operations; non-commutative ones (sub, div, shifts) will need
@@ -142,7 +205,8 @@ crashing on `tests/count_exec.ml`; most are not correct in general. A fuller
 
 ## Testing
 
-- `tests/` only has `count_exec`, with three golden-file checks:
+- `tests/` has `count_exec` (static counters) and `external_call` (one
+  helper call). Each has three golden-file checks, shown for `count_exec`:
   - `count_exec.s.expected`: our full assembly output.
   - `count_exec.body.diff.expected`: the diff between clang's and our
     function body, extracted by `body.sh`, which also strips OCaml symbol
@@ -154,11 +218,11 @@ crashing on `tests/count_exec.ml`; most are not correct in general. A fuller
   with
   `ARCH=ebpf dune build --build-dir=_build_ebpf @backend/ebpf/tests/runtest-ebpf`
   (add `--auto-promote` to update the golden files).
-- The dune rules are written by hand for `count_exec`; each new test needs
-  its own copies.
-- `count_exec.clang.s` was generated with clang 18:
+- The dune rules are written by hand; each test has its own copy of the
+  four rules.
+- The `*.clang.s` files were generated with clang 18:
   `clang -O2 -target bpf -fno-verbose-asm -I/usr/include/aarch64-linux-gnu
-  -S count_exec.c`.
+  -S <test>.c`.
 - The eBPF test is not part of `make test`.
 - Not documented yet: the minimal `proc.ml`, `cfg_selection.ml` and `emit.ml`
   implementations are not described in a `DECISIONS` file.
