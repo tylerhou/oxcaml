@@ -1691,6 +1691,7 @@ let llvm_value_of_data_item (d : Cmm.data_item) =
   | Cdouble f -> V.of_float ~typ:T.double f
   | Cvec128 _ | Cvec256 _ | Cvec512 _ ->
     fail_msg ~name:"llvm_value_of_data_item" "vector"
+  | Csection _ -> fail_msg ~name:"llvm_value_of_data_item" "section"
 
 let define_symbol t ~private_ ~header ~symbol (contents : Cmm.data_item list) =
   let symbol =

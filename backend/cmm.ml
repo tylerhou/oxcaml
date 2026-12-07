@@ -769,6 +769,7 @@ type data_item =
   | Cstring of string
   | Cskip of int
   | Calign of int
+  | Csection of string
 
 type phrase =
   | Cfunction of fundecl

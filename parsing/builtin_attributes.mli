@@ -367,3 +367,7 @@ val get_tracing_probe_payload :
   Parsetree.payload -> (tracing_probe, unit) result
 
 val has_atomic: Parsetree.attributes -> bool
+
+(** [[@@static]] on a module binding: the module's values are allocated
+    statically, with no initialization code. *)
+val has_static: Parsetree.attributes -> bool

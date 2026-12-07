@@ -930,12 +930,13 @@ let emit_data_item actions (d : Cmm.data_item) =
   match d with
   | Cdefine_symbol s -> (
     let sym = symbol_of_cmm_symbol s in
+    let section = D.current_section () in
     match s.sym_global with
-    | Local -> D.define_label (L.create_label_for_local_symbol Data sym)
+    | Local -> D.define_label (L.create_label_for_local_symbol section sym)
     | Global ->
       actions.global_maybe_protected sym;
       actions.symbol_defined s.sym_name;
-      D.define_joint_label_and_symbol ~section:Data sym)
+      D.define_joint_label_and_symbol ~section sym)
   | Cint8 n -> D.int8 (Numbers.Int8.of_int_exn n)
   | Cint16 n -> D.int16 (Numbers.Int16.of_int_exn n)
   | Cint32 n -> D.int32 (Numbers.Int64.to_int32_exn (Int64.of_nativeint n))
@@ -979,6 +980,10 @@ let emit_data_item actions (d : Cmm.data_item) =
   | Cstring s -> D.string s
   | Cskip n -> D.space ~bytes:n
   | Calign n -> D.align ~fill:Zero ~bytes:n
+  | Csection name ->
+    D.switch_to_section_raw ~names:[name] ~flags:(Some "aw") ~args:["@progbits"]
+      ~is_delayed:false;
+    D.align ~fill:Zero ~bytes:Arch.size_addr
 
 let reset () =
   reset_debug_info ();

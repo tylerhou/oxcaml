@@ -36,6 +36,11 @@ let emit_assembly_comments_ref = ref None
 let not_initialized () =
   Misc.fatal_error "[Asm_directives.initialize] has not been called"
 
+let current_section () =
+  match !current_section_ref with
+  | None -> not_initialized ()
+  | Some section -> section
+
 let current_section_is_text () =
   match !current_section_ref with
   | None -> not_initialized ()

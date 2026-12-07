@@ -354,15 +354,22 @@ let static_const0 env res ~updates (bound_static : Bound_static.Pattern.t)
     (static_const : Static_const.t) =
   match bound_static, static_const with
   | Block_like s, Block (tag, mut, shape, fields) ->
-    (match mut with
-    | Immutable | Immutable_unique -> ()
-    | Mutable ->
-      (* CR mshinwell: actually we could probably permit updates on the flat
-         suffix even now *)
-      Misc.fatal_errorf
-        "Symbol %a: the GC does not currently support mutable fields in \
-         statically-allocated values"
-        Symbol.print s);
+    let section =
+      match mut with
+      | Immutable | Immutable_unique -> None
+      | Mutable -> (
+        match
+          Lambda.Static_storage.find_symbol (Symbol.linkage_name_as_string s)
+        with
+        | Some section -> Some section
+        | None ->
+          (* CR mshinwell: actually we could probably permit updates on the flat
+             suffix even now *)
+          Misc.fatal_errorf
+            "Symbol %a: the GC does not currently support mutable fields in \
+             statically-allocated values"
+            Symbol.print s)
+    in
     let sym = R.symbol res s in
     let res = R.check_for_module_symbol res s in
     let field_kinds, header =
@@ -381,6 +388,11 @@ let static_const0 env res ~updates (bound_static : Bound_static.Pattern.t)
       Misc.Stdlib.List.concat_map2 (static_field res) fields field_kinds
     in
     let block = C.emit_block sym header static_fields in
+    let block =
+      match section with
+      | None -> block
+      | Some section -> Cmm.Csection section :: block
+    in
     let update_kinds =
       match shape with
       | Value_only -> List.map (fun _ -> UK.pointers) fields

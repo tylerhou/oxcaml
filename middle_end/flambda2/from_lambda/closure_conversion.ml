@@ -1557,6 +1557,51 @@ let classify_fields_of_block env fields alloc_mode =
     then Computed_static fields
     else Constant fields
 
+let static_storage_block env ~loc ~block_kind ~alloc_mode ~fields ~dbg =
+  let error reason =
+    Location.raise_errorf ~loc "This value cannot be statically allocated: %s."
+      reason
+  in
+  if not (Env.at_toplevel env) then error "it is not at toplevel";
+  (match (alloc_mode : Alloc_mode.For_allocations.t) with
+  | Local _ -> error "it is stack-allocated"
+  | Heap _ -> ());
+  let is_immediate kind =
+    match K.With_subkind.non_null_value_subkind kind with
+    | Tagged_immediate -> true
+    | Variant { consts = _; non_consts } ->
+      Tag.Scannable.Map.is_empty non_consts
+    | Anything | Boxed_float32 | Boxed_float | Boxed_int32 | Boxed_int64
+    | Boxed_nativeint | Boxed_vec128 | Boxed_vec256 | Boxed_vec512 | Boxed_mask
+    | Float_block _ | Float_array | Immediate_array | Value_array
+    | Generic_array | Unboxed_float32_array | Untagged_int_array
+    | Untagged_int8_array | Untagged_int16_array | Unboxed_int32_array
+    | Unboxed_int64_array | Unboxed_nativeint_array | Unboxed_vec128_array
+    | Unboxed_vec256_array | Unboxed_vec512_array | Unboxed_mask_array
+    | Unboxed_product_array ->
+      false
+  in
+  let tag, scannable_shape =
+    match (block_kind : P.Block_kind.t) with
+    | Values (tag, kinds) ->
+      if not (List.for_all is_immediate kinds)
+      then error "a mutable field may hold a pointer";
+      tag, K.Scannable_block_shape.Value_only
+    | Mixed (tag, shape) ->
+      if K.Mixed_block_shape.value_prefix_size shape > 0
+      then error "a mutable field may hold a pointer";
+      tag, K.Scannable_block_shape.Mixed_record shape
+    | Naked_floats -> error "float records are not supported"
+  in
+  let fields = List.map (fun f -> Simple.With_debuginfo.create f dbg) fields in
+  if
+    not
+      (List.for_all
+         (fun f -> Simple.is_const (Simple.With_debuginfo.simple f))
+         fields)
+  then error "its initial value is not a constant";
+  Static_const.block tag Mutable scannable_shape fields
+
 let close_let acc env let_bound_ids_with_kinds user_visible defining_expr
     ~(body : Acc.t -> Env.t -> Expr_with_acc.t) : Expr_with_acc.t =
   let rec cont ids_with_kinds env acc (defining_exprs : Named.t list) =
@@ -1603,6 +1648,30 @@ let close_let acc env let_bound_ids_with_kinds user_visible defining_expr
           Let_with_acc.create acc bound_pattern defining_expr ~body
         in
         match defining_expr with
+        | Prim
+            ( Variadic (Make_block (block_kind, Mutable, alloc_mode), fields),
+              dbg ) -> (
+          match Lambda.Static_storage.find_ident id with
+          | None -> bind acc body_env
+          | Some (section, loc) ->
+            let static_const =
+              static_storage_block env ~loc ~block_kind ~alloc_mode ~fields ~dbg
+            in
+            let acc, symbol =
+              register_const0 acc static_const (Ident.name id)
+            in
+            Lambda.Static_storage.add_symbol
+              (Symbol.linkage_name_as_string symbol)
+              ~section;
+            let body_env =
+              Env.add_simple_to_substitute body_env id (Simple.symbol symbol)
+                kind
+            in
+            let acc =
+              Acc.add_symbol_approximation acc symbol
+                (Value_approximation.Unknown Flambda_kind.value)
+            in
+            body acc body_env)
         | Prim
             ( Variadic (Make_block (block_kind, Immutable, alloc_mode), fields),
               dbg ) -> (

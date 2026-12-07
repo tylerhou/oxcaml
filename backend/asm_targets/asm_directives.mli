@@ -571,6 +571,9 @@ val reset : unit -> unit
     measurement purposes only. *)
 val with_measuring : f:(unit -> 'a) -> 'a
 
+(** The section that directives are currently emitted to. *)
+val current_section : unit -> Asm_section.t
+
 (** Directly set the internal section ref. Use this function with caution. It
     only makes sense when you manually switch directly to a section. *)
 val unsafe_set_internal_section_ref : Asm_section.t -> unit

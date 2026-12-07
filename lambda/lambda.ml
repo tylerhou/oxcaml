@@ -4023,3 +4023,21 @@ let icmp cmp size x y ~loc = binary (Icmp (size, cmp)) x y ~loc
 let phys_equal x y ~loc = Lprim (Pphys_equal Eq, [x;y], loc)
 
 let static_cast ~src ~dst arg ~loc = unary (Static_cast {src; dst}) arg ~loc
+
+module Static_storage = struct
+  let idents : (string * Location.t) Ident.Tbl.t = Ident.Tbl.create 16
+
+  let symbols : (string, string) Hashtbl.t = Hashtbl.create 16
+
+  let reset () =
+    Ident.Tbl.reset idents;
+    Hashtbl.reset symbols
+
+  let add_ident id ~section ~loc = Ident.Tbl.replace idents id (section, loc)
+
+  let find_ident id = Ident.Tbl.find_opt idents id
+
+  let add_symbol sym ~section = Hashtbl.replace symbols sym section
+
+  let find_symbol sym = Hashtbl.find_opt symbols sym
+end

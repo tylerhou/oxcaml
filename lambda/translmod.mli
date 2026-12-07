@@ -99,6 +99,7 @@ type error =
 | Conflicting_inline_attributes
 | Instantiating_packed of Compilation_unit.t
 | Coercion_returns_template
+| Static_module_not_a_structure
 
 exception Error of Location.t * error
 

@@ -1670,3 +1670,20 @@ val static_cast
 
 val fatal_error_unevaluated_splice_var : Layout_ident.t -> 'a
 val fatal_error_invalid_constructor : lambda -> 'a
+
+(** Bindings of modules annotated with [[@@static]], recorded by [Translmod]
+    and read by the middle and back ends. *)
+module Static_storage : sig
+  val reset : unit -> unit
+
+  (** A value bound directly in a [[@@static]] module, and the data section
+      its static storage goes in. *)
+  val add_ident : Ident.t -> section:string -> loc:Location.t -> unit
+
+  val find_ident : Ident.t -> (string * Location.t) option
+
+  (** A data symbol that must be emitted in [section]. *)
+  val add_symbol : string -> section:string -> unit
+
+  val find_symbol : string -> string option
+end

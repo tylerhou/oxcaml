@@ -1,0 +1,131 @@
+# Changes to OxCaml outside the eBPF backend
+
+Changes to shared compiler code (front end, Lambda, Flambda 2, Cmm, emission)
+made for the eBPF backend. The backend's own files are covered by
+`DECISIONS_MECHANICAL.md` and `DECISIONS_NONMECHANICAL.md`.
+
+## `[@@static]` modules: statically allocated storage
+
+### Decision
+A module binding annotated with `[@@static]` has its values allocated
+statically, with no initialization code, in a data section named after the
+module:
+
+```ocaml
+type counter = { mutable v : int64_u }
+
+module Counters = struct
+  let exec_count = { v = #0L }
+  let weighted = { v = #0L }
+end [@@static]
+
+let count_exec _ctx =
+  let n = Counters.exec_count.v + #1L in
+  Counters.exec_count.v <- n;
+  ...
+```
+
+Reads and writes stay ordinary field accesses. Each mutable block becomes a
+data symbol in section `.data.<module name, lowercased>` (`.data.counters`
+here), and code refers to it directly by symbol:
+`r1 = camlM__exec_count_0 ll`, then `*(u64 *)(r1 + 0)`. That is the code clang
+generates for a C global.
+
+### Why
+eBPF programs keep state in global variables. libbpf turns each data section
+of the object file (`.data`, `.bss`, `.rodata`, `.data.<name>`, ...) into an
+array map that user space can read and write. Without this change, module-level
+mutable values (`ref`s, mutable records) are allocated by the module's
+initialization code, which eBPF can't run (there is no OCaml heap or
+allocator), and functions reach them through slots in their closures.
+
+Alternatives considered:
+- New syntax (`[%bpf_get x]`, `let%bpf_global`): reads and writes would no
+  longer look like normal OCaml.
+- Top-level `let mutable`: the nicest syntax, but OxCaml only allows
+  `let mutable` for local variables (`typemod.ml` always type-checks top-level
+  bindings as `Immutable`), so this changes the type checker.
+- Statically allocating every suitable top-level mutable block automatically,
+  with no annotation: no way to report an error when a value can't be made
+  static, and no per-module section.
+
+### Semantics
+- Only a structure can be annotated. `[@@static]` on a functor, functor
+  application, alias or unpacked module is an error.
+- Every value bound directly in the structure (`let x = ...`) is recorded.
+  Each mutable block among them must be statically allocatable, or
+  compilation fails with "This value cannot be statically allocated: ...":
+  - its initial field values must be compile-time constants;
+  - it must be at toplevel, so not inside a functor body;
+  - it must not be stack-allocated;
+  - none of its fields may hold a pointer. Value fields must have immediate
+    types (`int`, `bool`, constant-only variants); unboxed fields (`int64_u`,
+    ...) are fine. Float records are not supported.
+- The pointer restriction keeps static storage safe on every target, not just
+  eBPF. A statically allocated block is never scanned by the GC, so a heap
+  pointer stored in it would go stale.
+- Values other than mutable blocks (constants, immutable blocks, functions)
+  are compiled as before. Flambda 2 already allocates the constant ones
+  statically, in `.data`, not in the module's section.
+- Native code with Flambda 2 only. In bytecode the attribute is only checked
+  to be on a structure.
+- Sections are named for ELF assemblers (`"aw",@progbits`). Not supported
+  with `-llvm-backend` (fails) or on macOS (the directive is invalid there).
+
+### Implementation
+
+1. **Front end** (`parsing/builtin_attributes.ml{,i}`): `"static"` is added to
+   `builtin_attrs`, so a misplaced `[@@static]` gets warning 53, and
+   `has_static` reads it. This is a front-end change, so Merlin must be
+   updated.
+
+2. **Lambda** (`lambda/lambda.ml{,i}`, `lambda/translmod.ml{,i}`):
+   - New `Lambda.Static_storage`: a table from `Ident.t` to the section name and
+     location of the binding, and a table from data symbol names to section
+     names. It is global state, reset by `Translmod.transl_implementation`.
+     Threading it through `Lambda.program`, Flambda 2's environment and
+     `Flambda_unit` would touch many more files.
+   - `Translmod.transl_structure`: for a `Tstr_module` with `[@@static]`,
+     `register_static_module` records every identifier bound by a `Tstr_value`
+     in the structure. New error `Static_module_not_a_structure`.
+
+3. **Flambda 2** (`middle_end/flambda2/from_lambda/closure_conversion.ml`):
+   `close_let` gets a case for `Make_block (_, Mutable, _)` bound to a recorded
+   identifier. `static_storage_block` checks the conditions above (user errors
+   via `Location.raise_errorf`) and builds `Static_const.block ... Mutable ...`.
+   That constructor already existed but was never produced. The block is
+   registered with `register_const0` (mutable constants are never shared), its
+   symbol is recorded in `Static_storage` with its section, and its
+   approximation is `Unknown` so loads from it are never constant-folded.
+
+4. **Cmm and emission**:
+   - New data item `Cmm.Csection of string`: the following data items go in
+     the named section.
+   - `To_cmm_static.static_const0` used to reject every mutable static block
+     ("the GC does not currently support mutable fields"). It now accepts one
+     whose symbol is recorded in `Static_storage` and puts `Csection` before
+     it. `To_cmm_static` emits each static constant as its own `Cdata`
+     phrase, and every backend's `Emit.data` starts with `D.data ()`, so the
+     section only applies to that block.
+   - `Emitaux.emit_data_item`: `Csection` switches section with
+     `D.switch_to_section_raw` and aligns to `Arch.size_addr`. `Cdefine_symbol`
+     now defines its label in the current section instead of always `Data`,
+     because `Asm_directives.define_label` checks the label's section. New
+     `Asm_directives.current_section` for this.
+   - `Printcmm` prints `Csection`; `To_cmm_result.defines_a_symbol` treats it as
+     not defining a symbol; `Llvmize` fails on it.
+
+### Testing
+- `testsuite/tests/flambda2/static_module.ml` (native): an int field, an
+  `int64_u` field and a constant-constructor field in a `[@@static]` module,
+  updated 100 times with allocation and `Gc.full_major` in between. Their data
+  is in `.data.storage`.
+- By hand, on eBPF and arm64: each error message above, and that the counter
+  program compiles to direct symbol loads and stores with module
+  initialization reduced to `r0 = 1; exit`.
+
+### Known gaps
+- Each block keeps its 8-byte OCaml header, so a libbpf map dump shows it.
+- An all-zero module could go in `.bss.<name>`; it always uses `.data.<name>`.
+- Module names are not escaped or truncated for the section name. libbpf map
+  names derived from long section names may be truncated.

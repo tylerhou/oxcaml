@@ -43,6 +43,7 @@ type error =
 | Conflicting_inline_attributes
 | Instantiating_packed of Compilation_unit.t
 | Coercion_returns_template
+| Static_module_not_a_structure
 
 exception Error of Location.t * error
 
@@ -750,6 +751,31 @@ and transl_apply ~scopes ~loc ~cc mod_env funct ~yielding ~staticity
   in
   oo_wrap mod_env true (apply_coercion loc Strict cc) apply
 
+and register_static_module mb =
+  let rec structure mexp =
+    match mexp.mod_desc with
+    | Tmod_structure str -> str
+    | Tmod_constraint (mexp, _, _, _) -> structure mexp
+    | Tmod_ident _ | Tmod_functor _ | Tmod_apply _ | Tmod_apply_unit _
+    | Tmod_unpack _ ->
+        raise (Error (mb.mb_loc, Static_module_not_a_structure))
+  in
+  let name = Option.fold ~none:"_" ~some:Ident.name mb.mb_id in
+  let section = ".data." ^ String.lowercase_ascii name in
+  List.iter
+    (fun item ->
+      match item.str_desc with
+      | Tstr_value (_, bindings) ->
+          List.iter
+            (fun id ->
+              Lambda.Static_storage.add_ident id ~section ~loc:item.str_loc)
+            (let_bound_idents bindings)
+      | Tstr_eval _ | Tstr_module _ | Tstr_recmodule _ | Tstr_type _
+      | Tstr_typext _ | Tstr_exception _ | Tstr_modtype _ | Tstr_open _
+      | Tstr_class _ | Tstr_class_type _ | Tstr_include _ | Tstr_attribute _
+      | Tstr_primitive _ | Tstr_jkind _ -> ())
+    (structure mb.mb_expr).str_items
+
 and transl_struct ~scopes loc fields cc rootpath
       {str_final_env; str_items; _} =
   transl_structure ~scopes loc fields cc rootpath str_final_env str_items
@@ -888,6 +914,8 @@ and transl_structure ~scopes loc
           repr
       | Tstr_module ({mb_presence=Mp_present} as mb) ->
           let id = mb.mb_id in
+          if Builtin_attributes.has_static mb.mb_attributes
+          then register_static_module mb;
           let field =
             Option.map (fun id -> id, Jkind.Sort.(of_const Const.for_module)) id
           in
@@ -1224,6 +1252,7 @@ let module_block_size component_names coercion =
 
 let transl_implementation compilation_unit impl ~loc =
   reset_labels ();
+  Lambda.Static_storage.reset ();
   primitive_declarations := [];
   Translprim.clear_used_primitives ();
   let scopes = enter_compilation_unit ~scopes:empty_scopes compilation_unit in
@@ -1583,6 +1612,7 @@ let transl_instance instance_unit ~runtime_args ~main_module_block_repr =
   assert (Compilation_unit.is_instance instance_unit);
   if (runtime_args = []) then
     Misc.fatal_error "Trying to instantiate but passing no arguments";
+  Lambda.Static_storage.reset ();
   transl_instance_impl instance_unit ~runtime_args
     ~main_module_block_repr
 
@@ -1984,6 +2014,10 @@ let report_error loc = function
       Location.errorf ~loc
         "Coercing this module constructs a new layout-polymorphic value,@ \
         which is not supported yet."
+  | Static_module_not_a_structure ->
+      Location.errorf ~loc
+        "Only a structure can be annotated with %a."
+        Style.inline_code "[@@static]"
 
 let () =
   Location.register_error_of_exn
