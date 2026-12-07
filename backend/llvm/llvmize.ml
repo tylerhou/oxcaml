@@ -1026,10 +1026,12 @@ let intrinsic t (i : Cfg.basic Cfg.instruction) intrinsic_name =
   | _ -> not_implemented_basic ~msg:"specific intrinsic" i
 
 let specific t (i : Cfg.basic Cfg.instruction) (op : Arch.specific_operation) =
-  match[@warning "-fragile-match"] op with
-  | Ibswap { bitwidth } -> bswap t i bitwidth
-  | Illvm_intrinsic intrinsic_name -> intrinsic t i intrinsic_name
-  | _ -> not_implemented_basic ~msg:"specific" i
+  match Arch.llvm_intrinsic_name op with
+  | Some intrinsic_name -> intrinsic t i intrinsic_name
+  | None -> (
+    match[@warning "-fragile-match"] [@warning "-redundant-case"] op with
+    | Ibswap { bitwidth } -> bswap t i bitwidth
+    | _ -> not_implemented_basic ~msg:"specific" i)
 
 (* CR yusumez: Implement atomic operations properly, since the current
    implementation is most likely incorrect. Check how the C++ memory model (or

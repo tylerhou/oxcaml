@@ -161,6 +161,11 @@ let strength_reduce_mul _mult = None
    of its source registers. *)
 let fold_delta_into_specific_operation _op ~arg_is_folded_reg:_ ~delta:_ = None
 
+let llvm_intrinsic_name op =
+  match[@warning "-fragile-match"] op with
+  | Illvm_intrinsic name -> Some name
+  | _ -> None
+
 let addressing_displacement_for_llvmize addr =
   if not !Clflags.llvm_backend
   then

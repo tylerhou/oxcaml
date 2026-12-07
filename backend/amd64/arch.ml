@@ -435,6 +435,11 @@ let fold_delta_into_specific_operation op ~arg_is_folded_reg ~delta =
   | Illvm_intrinsic _ ->
     None
 
+let llvm_intrinsic_name op =
+  match[@warning "-fragile-match"] op with
+  | Illvm_intrinsic name -> Some name
+  | _ -> None
+
 let addressing_displacement_for_llvmize addr =
   if not !Clflags.llvm_backend
   then

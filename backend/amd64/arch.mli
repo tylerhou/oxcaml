@@ -170,6 +170,8 @@ val fold_delta_into_specific_operation :
   specific_operation -> arg_is_folded_reg:bool array -> delta:int ->
   specific_operation option
 
+val llvm_intrinsic_name : specific_operation -> string option
+
 val addressing_displacement_for_llvmize : addressing_mode -> int
 
 val print_addressing :

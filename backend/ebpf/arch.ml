@@ -14,11 +14,7 @@ let identity_addressing = Iindexed 0
 
 let num_args_addressing (Iindexed _) = 1
 
-let offset_addressing (Iindexed n) delta =
-  let n = n + delta in
-  if n < -0x8000 || n > 0x7FFF
-  then Misc.fatal_errorf "Arch.offset_addressing: offset %d out of range" n;
-  Iindexed n
+let offset_addressing (Iindexed n) delta = Iindexed (n + delta)
 
 let equal_addressing_mode_without_displ (Iindexed _) (Iindexed _) = true
 
