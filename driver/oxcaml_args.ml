@@ -319,6 +319,12 @@ let mk_module_entry_functions_section f =
 let mk_dasm_comments f =
   ("-dasm-comments", Arg.Unit f, " Add comments in .s files (e.g. for DWARF)")
 
+let mk_freestanding f =
+  ( "-freestanding",
+    Arg.Unit f,
+    " Do not emit the module block, closures, GC roots or module \
+     initialisation function; fail if they are needed" )
+
 let mk_dno_asm_comments f =
   ("-dno-asm-comments", Arg.Unit f, " Do not add comments in .s files")
 
@@ -1458,6 +1464,7 @@ module type Oxcaml_options = sig
   val reorder_blocks_random : int -> unit
   val module_entry_functions_section : unit -> unit
   val dasm_comments : unit -> unit
+  val freestanding : unit -> unit
   val dno_asm_comments : unit -> unit
   val heap_reduction_threshold : int -> unit
   val zero_alloc_check : string -> unit
@@ -1675,6 +1682,7 @@ module Make_oxcaml_options (F : Oxcaml_options) = struct
       mk_reorder_blocks_random F.reorder_blocks_random;
       mk_module_entry_functions_section F.module_entry_functions_section;
       mk_dasm_comments F.dasm_comments;
+      mk_freestanding F.freestanding;
       mk_dno_asm_comments F.dno_asm_comments;
       mk_heap_reduction_threshold F.heap_reduction_threshold;
       mk_zero_alloc_check F.zero_alloc_check;
@@ -2069,6 +2077,7 @@ module Oxcaml_options_impl = struct
     set' Oxcaml_flags.module_entry_functions_section ()
 
   let dasm_comments = set' Oxcaml_flags.dasm_comments
+  let freestanding = set' Oxcaml_flags.freestanding
   let dno_asm_comments = clear' Oxcaml_flags.dasm_comments
   let dump_inlining_paths = set' Oxcaml_flags.dump_inlining_paths
   let davail = set' Oxcaml_flags.davail
@@ -2748,6 +2757,7 @@ module Extra_params = struct
     | "caml-apply-inline-fast-path" ->
         set' Oxcaml_flags.caml_apply_inline_fast_path
     | "dasm-comments" -> set' Oxcaml_flags.dasm_comments
+    | "freestanding" -> set' Oxcaml_flags.freestanding
     | "gdwarf-inlined-frames" -> set' Debugging.dwarf_inlined_frames
     | "gdwarf-may-alter-codegen" -> set' Debugging.gdwarf_may_alter_codegen
     | "gdwarf-may-alter-codegen-experimental" ->

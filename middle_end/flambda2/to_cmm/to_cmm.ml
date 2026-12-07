@@ -58,6 +58,73 @@ let flush_cmm_helpers_state res =
    it will already be included in the list of GC roots; otherwise it does not
    *have* to be a root. *)
 
+let classify (expr : Cmm.expression) =
+  match expr with
+  | Cconst_symbol (sym, _) -> `Symbol sym
+  | Cexit (label, args, traps) -> `Exit (label, args, traps)
+  | Cconst_int _ | Cconst_natint _ | Cconst_float32 _ | Cconst_float _
+  | Cconst_vec128 _ | Cconst_vec256 _ | Cconst_vec512 _ | Cconst_mask _ | Cvar _
+  | Clet _ | Cphantom_let _ | Cname_for_debugger _ | Ctuple _ | Cop _
+  | Csequence _ | Cifthenelse _ | Cswitch _ | Ccatch _ | Cinvalid _ ->
+    `Other
+
+let rec iter_symbols f expr =
+  match classify expr with
+  | `Symbol sym -> f sym
+  | `Exit _ | `Other -> Cmm.iter_shallow (iter_symbols f) expr
+
+let classify_data_item (item : Cmm.data_item) =
+  match item with
+  | Cdefine_symbol sym -> `Defines sym
+  | Csymbol_address sym | Csymbol_offset (sym, _) -> `Refers_to sym
+  | Cint8 _ | Cint16 _ | Cint32 _ | Cint _ | Csingle _ | Cdouble _ | Cvec128 _
+  | Cvec256 _ | Cvec512 _ | Cstring _ | Cskip _ | Calign _ | Csection _ ->
+    `Other
+
+let check_no_omitted_references ~omitted phrases =
+  let check ~from (sym : Cmm.symbol) =
+    if Misc.Stdlib.String.Set.mem sym.sym_name omitted
+    then
+      Misc.fatal_errorf
+        "-freestanding: %s refers to %s, which is a module block or closure \
+         and is not emitted"
+        from sym.sym_name
+  in
+  List.iter
+    (fun (phrase : Cmm.phrase) ->
+      match phrase with
+      | Cfunction { fun_name; fun_body; _ } ->
+        iter_symbols (check ~from:fun_name.sym_name) fun_body
+      | Cdata items ->
+        let from =
+          List.find_map
+            (fun item ->
+              match classify_data_item item with
+              | `Defines (sym : Cmm.symbol) -> Some sym.sym_name
+              | `Refers_to _ | `Other -> None)
+            items
+          |> Option.value ~default:"anonymous data"
+        in
+        List.iter
+          (fun item ->
+            match classify_data_item item with
+            | `Refers_to sym -> check ~from sym
+            | `Defines _ | `Other -> ())
+          items)
+    phrases
+
+let is_symbol expr =
+  match classify expr with `Symbol _ -> true | `Exit _ | `Other -> false
+
+let check_freestanding_init ~return_cont ~body =
+  match classify body with
+  | `Exit (Cmm.Lbl lbl, args, [])
+    when Static_label.equal lbl return_cont && List.for_all is_symbol args ->
+    ()
+  | `Exit ((Cmm.Lbl _ | Return_lbl), _, _) | `Symbol _ | `Other ->
+    Misc.fatal_error
+      "-freestanding: module initialisation must not run any code"
+
 let unit0 ~offsets ~all_code ~reachable_names flambda_unit =
   (* If someone wants to add 32-bit support in the future there will be a
      (merged) PR on oxcaml/oxcaml which can be used as a guide:
@@ -109,6 +176,7 @@ let unit0 ~offsets ~all_code ~reachable_names flambda_unit =
       Backend_var.Set.print body_free_vars;
   (* CR mshinwell: This should at least be given a source file location. *)
   let dbg = Debuginfo.none in
+  let init_body = body in
   let body =
     let unit_value = C.targetint ~dbg (Targetint_32_64.one Sixty_four) in
     C.create_ccatch ~rec_flag:false ~body
@@ -136,8 +204,20 @@ let unit0 ~offsets ~all_code ~reachable_names flambda_unit =
   in
   let { R.data_items; gc_roots; functions } = R.to_cmm res in
   let _res, cmm_helpers_data = flush_cmm_helpers_state res in
-  let gc_root_data = C.gc_root_table gc_roots in
-  (gc_root_data :: data_items) @ cmm_helpers_data @ functions @ [entry]
+  if !Oxcaml_flags.freestanding
+  then (
+    check_freestanding_init ~return_cont ~body:init_body;
+    let omitted =
+      R.omitted_symbols res |> Symbol.Set.elements
+      |> List.map (fun sym -> (R.symbol res sym).sym_name)
+      |> Misc.Stdlib.String.Set.of_list
+    in
+    let phrases = data_items @ cmm_helpers_data @ functions in
+    check_no_omitted_references ~omitted phrases;
+    phrases)
+  else
+    let gc_root_data = C.gc_root_table gc_roots in
+    (gc_root_data :: data_items) @ cmm_helpers_data @ functions @ [entry]
 
 let unit ~offsets ~all_code ~reachable_names flambda_unit =
   Profile.record_call "flambda_to_cmm" (fun () ->

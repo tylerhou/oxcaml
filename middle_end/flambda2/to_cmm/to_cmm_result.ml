@@ -26,7 +26,8 @@ type t =
        [Symbol.t], e.g. module entry point names. *)
     module_symbol : Symbol.t;
     module_symbol_defined : bool;
-    invalid_message_symbols : Symbol.t String.Map.t
+    invalid_message_symbols : Symbol.t String.Map.t;
+    omitted_symbols : Symbol.Set.t
   }
 
 let create ~module_symbol ~reachable_names =
@@ -38,7 +39,8 @@ let create ~module_symbol ~reachable_names =
     symbols = String.Map.empty;
     module_symbol;
     module_symbol_defined = false;
-    invalid_message_symbols = String.Map.empty
+    invalid_message_symbols = String.Map.empty;
+    omitted_symbols = Symbol.Set.empty
   }
 
 (* Symbol handling
@@ -145,6 +147,15 @@ let add_archive_data_items r l =
 let add_gc_roots r l = { r with gc_roots = l @ r.gc_roots }
 
 let add_function r f = { r with functions = f :: r.functions }
+
+let is_module_symbol r symbol = Symbol.equal symbol r.module_symbol
+
+let omit_symbols r l =
+  { r with
+    omitted_symbols = Symbol.Set.union (Symbol.Set.of_list l) r.omitted_symbols
+  }
+
+let omitted_symbols r = r.omitted_symbols
 
 type result =
   { data_items : Cmm.phrase list;

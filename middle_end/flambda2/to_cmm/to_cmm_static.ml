@@ -147,7 +147,11 @@ let preallocate_set_of_closures (res, updates, env) ~closure_symbols
     To_cmm_set_of_closures.let_static_set_of_closures env res closure_symbols
       set_of_closures ~prev_updates:updates
   in
-  let res = R.set_data res data in
+  let res =
+    if !Oxcaml_flags.freestanding
+    then R.omit_symbols res (Function_slot.Lmap.data closure_symbols)
+    else R.set_data res data
+  in
   res, updates, env
 
 let pack_small_ints_into_word ~bits int64_list =
@@ -423,7 +427,12 @@ let static_const0 env res ~updates (bound_static : Bound_static.Pattern.t)
       static_block_updates sym env res updates 0
         (List.combine fields update_kinds)
     in
-    env, R.set_data res block, updates
+    let res =
+      if !Oxcaml_flags.freestanding && R.is_module_symbol res s
+      then R.omit_symbols res [s]
+      else R.set_data res block
+    in
+    env, res, updates
   | Set_of_closures closure_symbols, Set_of_closures set_of_closures ->
     let res, updates, env =
       preallocate_set_of_closures (res, updates, env) ~closure_symbols

@@ -67,6 +67,8 @@ val module_entry_functions_section : bool ref
 
 val dasm_comments : bool ref
 
+val freestanding : bool ref
+
 
 val default_heap_reduction_threshold : int
 val heap_reduction_threshold : int ref

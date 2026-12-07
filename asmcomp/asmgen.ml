@@ -781,14 +781,16 @@ let end_gen_implementation unix ?toplevel ~ppf_dump ~sourcefile make_cmm =
      that the object files that define these symbols, when part of a C library,
      won't be discarded by the linker. This is important if a module that uses
      such a symbol is later dynlinked. *)
-  compile_phrase ~ppf_dump
-    (Cmm_helpers.reference_symbols
-       (List.filter_map
-          (fun prim ->
-            if not (Primitive.native_name_is_external prim)
-            then None
-            else Some (Cmm.global_symbol (Primitive.native_name prim)))
-          !Translmod.primitive_declarations));
+  if not !Oxcaml_flags.freestanding
+  then
+    compile_phrase ~ppf_dump
+      (Cmm_helpers.reference_symbols
+         (List.filter_map
+            (fun prim ->
+              if not (Primitive.native_name_is_external prim)
+              then None
+              else Some (Cmm.global_symbol (Primitive.native_name prim)))
+            !Translmod.primitive_declarations));
   emit_end_assembly ~sourcefile ()
 
 type direct_to_cmm =

@@ -769,7 +769,11 @@ let lift_set_of_closures env res ~body ~bound_vars layout set
     Misc.fatal_errorf "non-empty [updates] when lifting set of closures: %a"
       Set_of_closures.print set;
   (* Update the result with the new static data *)
-  let res = R.archive_data (R.set_data res static_data) in
+  let res =
+    if !Oxcaml_flags.freestanding
+    then R.omit_symbols res (Function_slot.Map.data closure_symbols)
+    else R.archive_data (R.set_data res static_data)
+  in
   (* Bind the variables to the symbols for function slots. *)
   let env, res =
     List.fold_left2

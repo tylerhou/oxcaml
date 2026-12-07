@@ -200,8 +200,32 @@ counters).
   the Merlin CI check will fail until `import-ocaml-source.sh` is run.
 - Each static block keeps its 8-byte OCaml header, visible in a libbpf map.
 - All-zero modules could go in `.bss.<name>`; they always use `.data.<name>`.
-- Section names are not escaped or truncated.
+- Section names are only `.data.` plus the module's own name, lowercased:
+  `A.S` and `B.S` share `.data.s`, and characters such as `'` are not
+  escaped.
+- After a `Csection`, a local symbol's definition label is tagged with the
+  custom section, but references to it (`emitaux.ml` `Csymbol_address` /
+  `Csymbol_offset`, arm64 `emit.ml` and `dsl_helpers.ml`) still use `Data`.
+  Static-storage symbols are global today, so this doesn't arise yet; it would
+  break label resolution in the binary emitter/JIT.
 - Not supported with `-llvm-backend` or on macOS.
+
+## `-freestanding`
+
+- Other units can still refer to a freestanding unit's omitted symbols
+  (`camlA`, closures, `entry`, `gc_roots`) through its `.cmx`, and fail at
+  link time. Record freestanding in the `.cmx` and reject such imports, or
+  stop exporting the omitted symbols.
+- The reference check walks Cmm with `Cmm.iter_shallow`, which skips the
+  defining expression of `Cphantom_let`. Flambda 2's `to_cmm` does not
+  produce phantom lets today; walk them if it starts to.
+- With `-Oclassic`, every unit fails the reference check: classic mode emits
+  an extra unreferenced local block pointing at each closure, which
+  Simplify deletes at `-O2`/`-O3`. The same kind of leftover is the
+  `[@@static]` submodule block (`Pmakeblock_2` in `count_exec`), which is
+  still emitted.
+- Errors are `Misc.fatal_error`s without source locations.
+- Merlin does not know the flag.
 
 ## Testing
 

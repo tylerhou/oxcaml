@@ -63,6 +63,13 @@ val add_function : t -> Cmm.fundecl -> t
     of whether the module block symbol for the current unit has been defined. *)
 val check_for_module_symbol : t -> Symbol.t -> t
 
+val is_module_symbol : t -> Symbol.t -> bool
+
+(** Record symbols whose data was not emitted because of [-freestanding]. *)
+val omit_symbols : t -> Symbol.t list -> t
+
+val omitted_symbols : t -> Symbol.Set.t
+
 (** Caching of symbols associated with [Invalid] messages. *)
 val add_invalid_message_symbol : t -> Symbol.t -> message:string -> t
 
