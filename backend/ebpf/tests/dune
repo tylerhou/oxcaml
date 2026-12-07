@@ -1,0 +1,74 @@
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (targets count_exec.s)
+ (deps count_exec.ml)
+ (action
+  (run
+   %{dep:../../../boot_ocamlopt.exe}
+   -nostdlib
+   -nopervasives
+   -O3
+   -S
+   -c
+   %{deps})))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (diff count_exec.s.expected count_exec.s)))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-stdout-to
+    count_exec.clang.body
+    (run sh %{dep:body.sh} %{dep:count_exec.clang.s} count_exec))
+   (with-stdout-to
+    count_exec.body
+    (run
+     sh
+     %{dep:body.sh}
+     %{dep:count_exec.s}
+     "camlCount_exec__count_exec_[0-9_]+_code"))
+   (with-stdout-to
+    count_exec.body.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      count_exec.clang.body
+      count_exec.body)))
+   (diff count_exec.body.diff.expected count_exec.body.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-outputs-to
+    count_exec.llvm-mc
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      llvm-mc
+      -triple
+      bpfel
+      -filetype=obj
+      %{dep:count_exec.s}
+      -o
+      count_exec.o)))
+   (diff count_exec.llvm-mc.expected count_exec.llvm-mc))))

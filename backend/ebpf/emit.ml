@@ -1,8 +1,89 @@
-let fundecl (_ : Linear.fundecl) = ()
+module D = Asm_targets.Asm_directives
+module L = Asm_targets.Asm_label
+module S = Asm_targets.Asm_symbol
 
-let data (_ : Cmm.data_item list) = ()
+let unsupported what = Misc.fatal_errorf "eBPF: %s is unsupported" what
 
-let begin_assembly (_ : (module Compiler_owee.Unix_intf.S)) = ()
+let ins fmt =
+  Printf.ksprintf (fun s -> Emitaux.emit_string ("\t" ^ s ^ "\n")) fmt
+
+let reg (r : Reg.t) =
+  match r.loc with
+  | Reg p -> Regs.Phys_reg.name p
+  | Stack _ | Unknown ->
+    Misc.fatal_errorf "eBPF emit: %a is not in a register" Printreg.reg r
+
+let symbol_name (s : Cmm.symbol) =
+  let visibility : S.visibility =
+    match s.sym_global with Global -> Global | Local -> Local
+  in
+  S.encode (S.create ~visibility s.sym_name)
+
+let mem (Arch.Iindexed n) base = Printf.sprintf "*(u64 *)(%s + %d)" base n
+
+let emit_binop (i : Linear.instruction) op =
+  let res = reg i.res.(0) and arg0 = reg i.arg.(0) and arg1 = reg i.arg.(1) in
+  if String.equal res arg0
+  then ins "%s %s= %s" res op arg1
+  else if String.equal res arg1
+  then ins "%s %s= %s" res op arg0
+  else (
+    ins "%s = %s" res arg0;
+    ins "%s %s= %s" res op arg1)
+
+let emit_instr (i : Linear.instruction) =
+  match[@warning "-fragile-match"] i.desc with
+  | Lprologue | Lepilogue_open | Lepilogue_close | Lreloadretaddr | Lend -> ()
+  | Lreturn -> ins "exit"
+  | Lop Move -> ins "%s = %s" (reg i.res.(0)) (reg i.arg.(0))
+  | Lop (Const_int n) -> ins "%s = %nd" (reg i.res.(0)) n
+  | Lop (Const_symbol s) -> ins "%s = %s ll" (reg i.res.(0)) (symbol_name s)
+  | Lop (Load { memory_chunk = Word_int | Word_val; addressing_mode; _ }) ->
+    ins "%s = %s" (reg i.res.(0)) (mem addressing_mode (reg i.arg.(0)))
+  | Lop (Store ((Word_int | Word_val), addressing_mode, _)) ->
+    ins "%s = %s" (mem addressing_mode (reg i.arg.(1))) (reg i.arg.(0))
+  | Lop (Intop Iadd) -> emit_binop i "+"
+  | Lop (Intop Imul) -> emit_binop i "*"
+  | _ -> unsupported "this instruction"
+
+let rec emit_all (i : Linear.instruction) =
+  emit_instr i;
+  match[@warning "-fragile-match"] i.desc with
+  | Lend -> ()
+  | _ -> emit_all i.next
+
+let fundecl (fundecl : Linear.fundecl) =
+  let fun_sym = S.create_global fundecl.fun_name in
+  D.text ();
+  D.global fun_sym;
+  D.type_symbol ~ty:Function fun_sym;
+  D.define_symbol_label ~section:Text fun_sym;
+  emit_all fundecl.fun_body;
+  D.size fun_sym
+
+let emit_data_item_actions : Emitaux.emit_data_item_actions =
+  { global_maybe_protected = D.global;
+    symbol_defined = (fun _ -> ());
+    symbol_used = (fun _ -> ())
+  }
+
+let data l =
+  D.data ();
+  D.align ~fill:Zero ~bytes:8;
+  List.iter (Emitaux.emit_data_item emit_data_item_actions) l
+
+let begin_assembly (_ : (module Compiler_owee.Unix_intf.S)) =
+  L.initialize ~new_label:(fun () -> Cmm.new_label () |> Label.to_int);
+  let line = Buffer.create 200 in
+  D.initialize ~big_endian:Arch.big_endian
+    ~emit_assembly_comments:!Oxcaml_flags.dasm_comments ~emit:(fun d ->
+      Buffer.clear line;
+      (match[@warning "-fragile-match"] d with
+      | Align { bytes; fill = _ } ->
+        Printf.bprintf line "\t.p2align\t%d" (Misc.log2 bytes)
+      | _ -> D.Directive.print line d);
+      Buffer.add_string line "\n";
+      Emitaux.emit_buffer line)
 
 let end_assembly () = ()
 

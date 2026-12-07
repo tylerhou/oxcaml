@@ -1,0 +1,113 @@
+	.data
+	.p2align	3
+	.globl	camlCount_exec__gc_roots
+camlCount_exec__gc_roots:
+.LcamlCount_exec__gc_roots:
+	.8byte	0
+	.data
+	.p2align	3
+	.8byte	4864
+	.globl	camlCount_exec
+camlCount_exec:
+.LcamlCount_exec:
+	.8byte	camlCount_exec__$2b_0_3
+	.8byte	camlCount_exec__$2a_1_4
+	.8byte	camlCount_exec__Pmakeblock_2
+	.8byte	camlCount_exec__count_exec_2_5
+	.data
+	.p2align	3
+	.8byte	3063
+	.globl	camlCount_exec__count_exec_2_5
+camlCount_exec__count_exec_2_5:
+.LcamlCount_exec__count_exec_2_5:
+	.8byte	camlCount_exec__count_exec_2_5_code
+	.8byte	0x180000000000005
+	.data
+	.p2align	3
+	.8byte	4087
+	.globl	camlCount_exec__$2a_1_4
+camlCount_exec__$2a_1_4:
+.LcamlCount_exec__$2a_1_4:
+	.8byte	caml_curryI_I_RI
+	.8byte	0x280000000000007
+	.8byte	camlCount_exec__$2a_1_4_code
+	.data
+	.p2align	3
+	.8byte	4087
+	.globl	camlCount_exec__$2b_0_3
+camlCount_exec__$2b_0_3:
+.LcamlCount_exec__$2b_0_3:
+	.8byte	caml_curryI_I_RI
+	.8byte	0x280000000000007
+	.8byte	camlCount_exec__$2b_0_3_code
+	.data
+	.p2align	3
+	.8byte	2816
+	.globl	camlCount_exec__Pmakeblock_2
+camlCount_exec__Pmakeblock_2:
+.LcamlCount_exec__Pmakeblock_2:
+	.8byte	camlCount_exec__exec_count_0
+	.8byte	camlCount_exec__weighted_1
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlCount_exec__weighted_1
+camlCount_exec__weighted_1:
+.LcamlCount_exec__weighted_1:
+	.8byte	0
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlCount_exec__exec_count_0
+camlCount_exec__exec_count_0:
+.LcamlCount_exec__exec_count_0:
+	.8byte	0
+	.text
+	.globl	camlCount_exec__$2b_0_3_code
+	.type camlCount_exec__$2b_0_3_code,%function
+camlCount_exec__$2b_0_3_code:
+	r0 = r1
+	r0 += r2
+	exit
+	.size camlCount_exec__$2b_0_3_code,. - camlCount_exec__$2b_0_3_code
+	.text
+	.globl	camlCount_exec__$2a_1_4_code
+	.type camlCount_exec__$2a_1_4_code,%function
+camlCount_exec__$2a_1_4_code:
+	r0 = r1
+	r0 *= r2
+	exit
+	.size camlCount_exec__$2a_1_4_code,. - camlCount_exec__$2a_1_4_code
+	.text
+	.globl	camlCount_exec__count_exec_2_5_code
+	.type camlCount_exec__count_exec_2_5_code,%function
+camlCount_exec__count_exec_2_5_code:
+	r0 = 1
+	r1 = camlCount_exec__exec_count_0 ll
+	r2 = *(u64 *)(r1 + 0)
+	r0 += r2
+	*(u64 *)(r1 + 0) = r0
+	r1 = camlCount_exec__weighted_1 ll
+	r2 = 1
+	r3 = 3
+	r0 *= r3
+	r3 = *(u64 *)(r1 + 0)
+	r0 += r3
+	r0 += r2
+	*(u64 *)(r1 + 0) = r0
+	r0 = 1
+	exit
+	.size camlCount_exec__count_exec_2_5_code,. - camlCount_exec__count_exec_2_5_code
+	.text
+	.globl	camlCount_exec__entry
+	.type camlCount_exec__entry,%function
+camlCount_exec__entry:
+	r0 = 1
+	exit
+	.size camlCount_exec__entry,. - camlCount_exec__entry
+	.data
+	.p2align	3

@@ -1,0 +1,164 @@
+# eBPF backend: TODO
+
+Known problems with the current minimal implementation, and unsupported
+features. The minimal implementations were chosen only to stop the compiler
+crashing on `tests/count_exec.ml`; most are not correct in general. A fuller
+(but also unfinished) implementation of `proc.ml`, `cfg_selection.ml` and
+`emit.ml` is on the `ebpf-nonmechanical` branch, with its rationale in
+`DECISIONS_NONMECHANICAL.md`.
+
+## proc.ml
+
+### Minimal implementations that are wrong in general
+- `destroyed_at_basic`, `destroyed_at_terminator` return `[||]`. BPF calls
+  (helpers and BPF-to-BPF) clobber r0-r5, so values live across a call can be
+  corrupted. Calls should destroy r0-r5; `Call_no_return` and `Invalid` too.
+- `is_destruction_point` is always `false`. Should be true for calls.
+- `frame_required` is `false` and `frame_size` is `0`. Any function that
+  spills gets no stack frame; spill slots would overlap or be missing.
+  The frame is addressed from r10 (read-only frame pointer) and is limited to
+  512 bytes by the verifier.
+- `prologue_required` is `fun_contains_calls`. `Cfg_prologue` also requires a
+  prologue for instructions that use stack slots, so a function that spills
+  but makes no calls will fail validation. Should be
+  `fun_contains_calls || frame_required ...`.
+- `precolored_regs` includes r10. r10 is not allocatable
+  (`Regs.available_registers` excludes it), and IRC indexes
+  `ok_colors.(Regs.index_in_class reg)` (`regalloc_irc.ml`), which is out of
+  bounds for r10. Build the set from `Regs.available_registers Int64`.
+- `types_are_compatible` is always `true`. Only correct while every value is
+  an integer; floats and vectors should be rejected.
+- `phys_reg` ignores the machine type, so a float or vector would silently get
+  an integer register.
+- `loc_parameters`, `loc_external_arguments` assign r1, r2, ... and crash with
+  an array index error beyond 5 arguments. Should report "at most 5
+  arguments". Dummy external arguments get a register instead of `[||]`.
+  Only integer external arguments are possible in eBPF.
+- `loc_results_return`, `loc_external_results` use r0 and crash with an index
+  error for more than one result.
+- `assemble_file` returns `0` without assembling, so no object file is
+  produced. It should run a BPF assembler (`llvm-mc -triple bpfel
+  -filetype=obj`, or `clang -target bpf -c`), which needs `configure` support
+  (`Config.asm` is the host assembler).
+
+### Still stubs (fail with "not implemented")
+- `loc_arguments`, `loc_results_call` (any non-inlined OCaml call).
+- `initial_stack_offset`, `slot_offset` (any spill).
+- `destroyed_at_raise` (exceptions).
+- `has_three_operand_float_ops` (floats; should be `false`).
+- `operation_supported`, `expression_supported`. These must say which Cmm
+  operations eBPF supports (no floats, vectors, allocation, atomics, `clz`,
+  `ctz`, `popcnt`, 128-bit ops, `mulhi`, probes, polling, TLS/DLS), or
+  unsupported ones reach emit and fail there.
+- `set_pending_jit_run`, `clear_pending_jit_run` (no JIT; should be no-ops).
+
+### Placeholders
+- `loc_exn_bucket = Reg.dummy`, `trap_frame_size_in_bytes = 0`,
+  `max_arguments_for_tailcalls = 0`, `stack_ptr_dwarf_register_number = 0`
+  (should be 10), `domainstate_ptr_dwarf_register_number = 0` (no domain
+  state).
+
+## cfg_selection.ml
+
+- `pseudoregs_for_operation` is a stub and `insert_op_debug` is `Use_default`,
+  so there are no two-address constraints. eBPF ALU instructions are all
+  `dst op= src`. Emit currently handles the three-address forms itself (see
+  below), which is incomplete.
+- `is_immediate` is `Use_default`, so constants are loaded into registers
+  (`r3 = 3; r0 *= r3`) instead of used as 32-bit immediates (`r0 *= 3`).
+- `is_immediate_test` is a stub (any comparison or conditional branch).
+- `is_store_out_of_range`, `is_offset_out_of_range` are always `Within_range`.
+  eBPF memory offsets are signed 16-bit; larger offsets would be emitted and
+  rejected by the assembler.
+- `select_operation` is `Use_default`, so `Cbswap` is not selected as
+  `Ibswap` (the shared selector fails on `Cbswap`).
+- `select_addressing` never folds a constant offset into the addressing mode
+  (`Iindexed 0` always), costing an extra add for field accesses.
+
+## emit.ml
+
+- Supported: integer and symbol constants, 64-bit loads/stores (`Word_int`,
+  `Word_val`), `+` and `*`, moves, `exit`. Everything else fails with
+  "eBPF: this instruction is unsupported": other ALU operations, comparisons,
+  branches and labels, switches, calls (`call`, tail calls), sub-word
+  loads/stores (`u8`/`u16`/`u32`, sign extension), `Ibswap`, `Csel`.
+- Three-address ALU forms are emitted as `rD = rA; rD op= rB`, or
+  `rD op= rA` when `rD` is `rB`. The second is only correct for commutative
+  operations; non-commutative ones (sub, div, shifts) will need
+  `pseudoregs_for_operation` or a scratch register.
+- `Const_int` is always printed as `rD = n`. Constants outside 32 bits need
+  the `rD = n ll` (64-bit load) form.
+- Stack slots, prologue and epilogue are not handled (see `frame_size`).
+- `end_assembly` emits nothing: no frame tables or other runtime data.
+- Function names are OCaml-mangled (`camlCount_exec__count_exec_2_5_code`).
+  There is no way to name the entry point or put it in a program section
+  (e.g. `SEC("tracepoint/syscalls/sys_enter_execve")`), and no `license`
+  section. libbpf needs both to load a program.
+
+## Shared code issues
+
+- `Config.architecture` and `Target_system.architecture ()` still describe the
+  host (arm64), so the shared directive printer makes arm64 choices:
+  `.type sym,%function` instead of `@function`, arm64 symbol encoding and
+  section flags. `llvm-mc` accepts these today. Alignment was the one that
+  broke (`.align 3` is a byte count for BPF); `Emit.begin_assembly` now
+  prints `Align` itself as `.p2align`. A real fix is a `BPF` architecture in
+  `Target_system` plus `Config.architecture = "ebpf"` in the eBPF build.
+- The data emitted for every OCaml module (module block, closures,
+  `gc_roots`, `caml_curry*` references) is useless on eBPF, and references to
+  code addresses from `.data` are likely to be rejected by libbpf.
+- Global symbol names contain `$` (e.g. `camlCount_exec__$2b_0_3`).
+
+## Language / runtime features
+
+- Tagged integers: an OCaml `int` is stored as `2n+1`, so a program's return
+  value and any `int` stored in a map are off. `count_exec` returns `r0 = 1`
+  for `0`. Return values should be `int64_u` (or similar).
+- Allocation (`Calloc`): eBPF has no heap or GC. Module initialization that
+  allocates (e.g. top-level `ref`s outside a `[@@static]` module) cannot run.
+- Exceptions (raise, try): no unwinding; needs a lowering or must be rejected.
+- Closures and indirect calls: eBPF has no indirect calls.
+- Tail calls to other functions: eBPF has no general tail call; `call; exit`
+  grows the stack and hits the verifier's 8-frame limit. BPF tail calls go
+  through a program-array map.
+- Helper calls: helpers are called by number (`call 1`), not by name; a name
+  is a kfunc/extern for libbpf. Needs a mapping from `external` names to
+  helper ids.
+- Floats, vectors, atomics: not supported.
+- Stack checks: configure enables them for every arch other than amd64 and
+  arm64, so `Cfg_stack_checks` inserts `Lstackcheck` in functions with calls,
+  which emit must ignore.
+- Module initialization code (`caml..._entry`) is emitted but has no meaning
+  in an eBPF program.
+
+## `[@@static]` modules (see `OXCAML_CHANGES.md`)
+
+- Merlin has not been updated for the `parsing/builtin_attributes.ml` change;
+  the Merlin CI check will fail until `import-ocaml-source.sh` is run.
+- Each static block keeps its 8-byte OCaml header, visible in a libbpf map.
+- All-zero modules could go in `.bss.<name>`; they always use `.data.<name>`.
+- Section names are not escaped or truncated.
+- Not supported with `-llvm-backend` or on macOS.
+
+## Testing
+
+- `tests/` only has `count_exec`, with three golden-file checks:
+  - `count_exec.s.expected`: our full assembly output.
+  - `count_exec.body.diff.expected`: the diff between clang's and our
+    function body, extracted by `body.sh`, which also strips OCaml symbol
+    mangling (`camlCount_exec__exec_count_0` becomes `exec_count`).
+  - `count_exec.llvm-mc.expected`: `llvm-mc -triple bpfel` errors (currently
+    empty: it assembles). Skipped if `llvm-mc` is not installed.
+
+  Nothing is loaded or run, so the checks say nothing about correctness. Run
+  with
+  `ARCH=ebpf dune build --build-dir=_build_ebpf @backend/ebpf/tests/runtest-ebpf`
+  (add `--auto-promote` to update the golden files).
+- The dune rules are written by hand for `count_exec`; each new test needs
+  its own copies.
+- `count_exec.clang.s` was generated with clang 18:
+  `clang -O2 -target bpf -fno-verbose-asm -I/usr/include/aarch64-linux-gnu
+  -S count_exec.c`.
+- The eBPF test is not part of `make test`.
+- Not documented yet: the minimal `proc.ml`, `cfg_selection.ml` and `emit.ml`
+  implementations are not described in a `DECISIONS` file.

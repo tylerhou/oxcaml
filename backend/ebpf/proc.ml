@@ -1,10 +1,12 @@
-let phys_reg _ _ = Misc.fatal_error "eBPF: Proc.phys_reg is not implemented"
+let hard_int_reg =
+  Regs.registers Int64
+  |> Array.map (fun phys_reg -> Reg.create_at_location Int (Reg phys_reg))
 
-let precolored_regs () =
-  Misc.fatal_error "eBPF: Proc.precolored_regs is not implemented"
+let phys_reg _ phys_reg = hard_int_reg.(Regs.index_in_class phys_reg)
 
-let types_are_compatible _ _ =
-  Misc.fatal_error "eBPF: Proc.types_are_compatible is not implemented"
+let precolored_regs () = Reg.set_of_array hard_int_reg
+
+let types_are_compatible _ _ = true
 
 let loc_arguments _ =
   Misc.fatal_error "eBPF: Proc.loc_arguments is not implemented"
@@ -12,20 +14,29 @@ let loc_arguments _ =
 let loc_results_call _ =
   Misc.fatal_error "eBPF: Proc.loc_results_call is not implemented"
 
-let loc_parameters _ =
-  Misc.fatal_error "eBPF: Proc.loc_parameters is not implemented"
+let argument_registers : Regs.Phys_reg.t array = [| R1; R2; R3; R4; R5 |]
 
-let loc_results_return _ =
-  Misc.fatal_error "eBPF: Proc.loc_results_return is not implemented"
+let loc_parameters arg =
+  Array.mapi (fun i typ -> phys_reg typ argument_registers.(i)) arg
+
+let result_registers : Regs.Phys_reg.t array = [| R0 |]
+
+let loc_results_return res =
+  Array.mapi (fun i typ -> phys_reg typ result_registers.(i)) res
 
 let has_three_operand_float_ops () =
   Misc.fatal_error "eBPF: Proc.has_three_operand_float_ops is not implemented"
 
-let loc_external_arguments _ =
-  Misc.fatal_error "eBPF: Proc.loc_external_arguments is not implemented"
+let loc_external_arguments (args : Cmm.exttype list) =
+  ( Array.of_list
+      (List.mapi
+         (fun i _ -> [| phys_reg Cmm.Int argument_registers.(i) |])
+         args),
+    0,
+    Cmm.Align_16 )
 
-let loc_external_results _ =
-  Misc.fatal_error "eBPF: Proc.loc_external_results is not implemented"
+let loc_external_results res =
+  Array.mapi (fun i typ -> phys_reg typ result_registers.(i)) res
 
 let loc_exn_bucket = Reg.dummy
 
@@ -38,25 +49,21 @@ let destroyed_at_reloadretaddr = [||]
 
 let destroyed_at_pushtrap = [||]
 
-let destroyed_at_basic _ =
-  Misc.fatal_error "eBPF: Proc.destroyed_at_basic is not implemented"
+let destroyed_at_basic _ = [||]
 
-let destroyed_at_terminator _ =
-  Misc.fatal_error "eBPF: Proc.destroyed_at_terminator is not implemented"
+let destroyed_at_terminator _ = [||]
 
-let is_destruction_point ~more_destruction_points:_ _ =
-  Misc.fatal_error "eBPF: Proc.is_destruction_point is not implemented"
+let is_destruction_point ~more_destruction_points:_ _ = false
 
 let initial_stack_offset ~num_stack_slots:_ ~contains_calls:_ =
   Misc.fatal_error "eBPF: Proc.initial_stack_offset is not implemented"
 
+(* Exceptions are unsupported in eBPF. *)
 let trap_frame_size_in_bytes = 0
 
-let frame_required ~fun_contains_calls:_ ~fun_num_stack_slots:_ =
-  Misc.fatal_error "eBPF: Proc.frame_required is not implemented"
+let frame_required ~fun_contains_calls:_ ~fun_num_stack_slots:_ = false
 
-let frame_size ~stack_offset:_ ~contains_calls:_ ~num_stack_slots:_ =
-  Misc.fatal_error "eBPF: Proc.frame_size is not implemented"
+let frame_size ~stack_offset:_ ~contains_calls:_ ~num_stack_slots:_ = 0
 
 type slot_offset =
   | Bytes_relative_to_stack_pointer of int
@@ -67,15 +74,14 @@ let slot_offset _ ~stack_class:_ ~stack_offset:_ ~fun_contains_calls:_
     ~fun_num_stack_slots:_ =
   Misc.fatal_error "eBPF: Proc.slot_offset is not implemented"
 
-let prologue_required ~fun_contains_calls:_ ~fun_num_stack_slots:_ =
-  Misc.fatal_error "eBPF: Proc.prologue_required is not implemented"
+let prologue_required ~fun_contains_calls ~fun_num_stack_slots:_ =
+  fun_contains_calls
 
 let stack_ptr_dwarf_register_number = 0
 
 let domainstate_ptr_dwarf_register_number = 0
 
-let assemble_file _ _ =
-  Misc.fatal_error "eBPF: Proc.assemble_file is not implemented"
+let assemble_file _ _ = 0
 
 let set_pending_jit_run _ =
   Misc.fatal_error "eBPF: Proc.set_pending_jit_run is not implemented"
@@ -89,5 +95,5 @@ let operation_supported _ =
 let expression_supported _ =
   Misc.fatal_error "eBPF: Proc.expression_supported is not implemented"
 
-let trap_size_in_bytes () =
-  Misc.fatal_error "eBPF: Proc.trap_size_in_bytes is not implemented"
+(* Exceptions are unsupported in eBPF. *)
+let trap_size_in_bytes () = trap_frame_size_in_bytes
