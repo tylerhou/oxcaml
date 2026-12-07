@@ -23,6 +23,8 @@ this one have the details.
 
    This also allows running tests (`BPF_PROG_TEST_RUN` or a userspace
    interpreter) instead of only diffing text.
+
+   See `LIBBPF_PLAN.md`; `tests/*.libbpf.diff.expected` track progress.
 2. **Calls clobber r0-r5** (`destroyed_at_*`, `is_destruction_point`). Values
    live across a helper call can be silently corrupted. Small; test with a
    value live across two calls of a 64-bit helper.
