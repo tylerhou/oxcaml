@@ -52,8 +52,12 @@ Alternatives considered:
 ### Semantics
 - Only a structure can be annotated. `[@@static]` on a functor, functor
   application, alias or unpacked module is an error.
-- Every value bound directly in the structure (`let x = ...`) is recorded.
-  Each mutable block among them must be statically allocatable, or
+- Each value bound directly in the structure (`let x = ...`) must be a
+  constant (`10`, `"s"`, `true`, `None`) or a record literal, checked
+  syntactically in `Translmod`; anything else (arrays, functions, values
+  computed by `if` or a call) fails with "Only constants and records can be
+  bound in a [@@static] module."
+- Each mutable block among them must be statically allocatable, or
   compilation fails with "This value cannot be statically allocated: ...":
   - its initial field values must be compile-time constants;
   - it must be at toplevel, so not inside a functor body;
@@ -64,9 +68,8 @@ Alternatives considered:
 - The pointer restriction keeps static storage safe on every target, not just
   eBPF. A statically allocated block is never scanned by the GC, so a heap
   pointer stored in it would go stale.
-- Values other than mutable blocks (constants, immutable blocks, functions)
-  are compiled as before. Flambda 2 already allocates the constant ones
-  statically, in `.data`, not in the module's section.
+- Constants and immutable records are compiled as before. Flambda 2 already
+  allocates them statically, in `.data`, not in the module's section.
 - Native code with Flambda 2 only. In bytecode the attribute is only checked
   to be on a structure.
 - Sections are named for ELF assemblers (`"aw",@progbits`). With

@@ -101,6 +101,7 @@ type error =
 | Coercion_returns_template
 | Static_module_not_a_structure
 | Static_module_unsupported of string
+| Static_module_binding_not_allowed
 
 exception Error of Location.t * error
 

@@ -45,6 +45,7 @@ type error =
 | Coercion_returns_template
 | Static_module_not_a_structure
 | Static_module_unsupported of string
+| Static_module_binding_not_allowed
 
 exception Error of Location.t * error
 
@@ -777,6 +778,14 @@ and register_static_module mb =
     (fun item ->
       match item.str_desc with
       | Tstr_value (_, bindings) ->
+          List.iter
+            (fun vb ->
+              match vb.vb_expr.exp_desc with
+              | Texp_constant _ | Texp_record _
+              | Texp_construct (_, _, _, [], _) -> ()
+              | _ ->
+                  raise (Error (vb.vb_loc, Static_module_binding_not_allowed)))
+            bindings;
           List.iter
             (fun id ->
               Lambda.Static_storage.add_ident id ~section ~loc:item.str_loc)
@@ -2028,6 +2037,10 @@ let report_error loc = function
   | Static_module_not_a_structure ->
       Location.errorf ~loc
         "Only a structure can be annotated with %a."
+        Style.inline_code "[@@static]"
+  | Static_module_binding_not_allowed ->
+      Location.errorf ~loc
+        "Only constants and records can be bound in a %a module."
         Style.inline_code "[@@static]"
   | Static_module_unsupported target ->
       Location.errorf ~loc
