@@ -44,6 +44,7 @@ type error =
 | Instantiating_packed of Compilation_unit.t
 | Coercion_returns_template
 | Static_module_not_a_structure
+| Static_module_unsupported of string
 
 exception Error of Location.t * error
 
@@ -752,6 +753,16 @@ and transl_apply ~scopes ~loc ~cc mod_env funct ~yielding ~staticity
   oo_wrap mod_env true (apply_coercion loc Strict cc) apply
 
 and register_static_module mb =
+  if Clflags.target_is_native () then begin
+    let unsupported reason =
+      raise (Error (mb.mb_loc, Static_module_unsupported reason))
+    in
+    if !Clflags.llvm_backend then unsupported "the LLVM backend";
+    match Target_system.assembler () with
+    | GAS_like -> ()
+    | MacOS -> unsupported "macOS"
+    | MASM -> unsupported "MASM"
+  end;
   let rec structure mexp =
     match mexp.mod_desc with
     | Tmod_structure str -> str
@@ -2018,6 +2029,10 @@ let report_error loc = function
       Location.errorf ~loc
         "Only a structure can be annotated with %a."
         Style.inline_code "[@@static]"
+  | Static_module_unsupported target ->
+      Location.errorf ~loc
+        "%a modules are not supported on %s."
+        Style.inline_code "[@@static]" target
 
 let () =
   Location.register_error_of_exn

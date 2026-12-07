@@ -69,8 +69,9 @@ Alternatives considered:
   statically, in `.data`, not in the module's section.
 - Native code with Flambda 2 only. In bytecode the attribute is only checked
   to be on a structure.
-- Sections are named for ELF assemblers (`"aw",@progbits`). Not supported
-  with `-llvm-backend` (fails) or on macOS (the directive is invalid there).
+- Sections are named for ELF assemblers (`"aw",@progbits`). With
+  `-llvm-backend`, or when the assembler is macOS's or MASM, the attribute is
+  rejected with an error in `Translmod`.
 
 ### Implementation
 

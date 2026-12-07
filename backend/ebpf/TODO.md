@@ -208,7 +208,8 @@ counters).
   `Csymbol_offset`, arm64 `emit.ml` and `dsl_helpers.ml`) still use `Data`.
   Static-storage symbols are global today, so this doesn't arise yet; it would
   break label resolution in the binary emitter/JIT.
-- Not supported with `-llvm-backend` or on macOS.
+- Rejected with an error with `-llvm-backend` and for macOS and MASM
+  assemblers, which need their own section syntax.
 
 ## `-freestanding`
 

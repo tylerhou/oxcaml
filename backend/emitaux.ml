@@ -981,6 +981,10 @@ let emit_data_item actions (d : Cmm.data_item) =
   | Cskip n -> D.space ~bytes:n
   | Calign n -> D.align ~fill:Zero ~bytes:n
   | Csection name ->
+    (match Target_system.assembler () with
+    | GAS_like -> ()
+    | MacOS | MASM ->
+      Misc.fatal_error "Csection is only supported for ELF targets");
     D.switch_to_section_raw ~names:[name] ~flags:(Some "aw") ~args:["@progbits"]
       ~is_delayed:false;
     D.align ~fill:Zero ~bytes:Arch.size_addr
