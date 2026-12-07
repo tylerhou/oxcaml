@@ -17,9 +17,9 @@ this one have the details.
    nothing can be tested for correctness. Needs:
    - a way to mark an OCaml function as a program entry point with its section
      name (`SEC("tracepoint/...")`), and a `license` section;
-   - helper calls by number (`call 5`), not by name;
    - no OCaml-only data (module block, closures, `gc_roots`, `caml_curry*`
-     references, `.data` relocations to code).
+     references, the table of external primitive symbols that `asmgen.ml`
+     adds to every unit, `.data` relocations to code).
 
    This also allows running tests (`BPF_PROG_TEST_RUN` or a userspace
    interpreter) instead of only diffing text.
@@ -139,9 +139,10 @@ counters).
   ALU operations, comparisons, branches and labels, switches, OCaml calls
   and tail calls, sub-word loads/stores (`u8`/`u16`/`u32`, sign extension),
   `Ibswap`, `Csel`.
-- External calls are emitted by name (`call bpf_ktime_get_ns`); BPF
-  helpers must be called by number (`call 5`). The `unit` argument of a
-  helper with no arguments is still passed (`r1 = 1`).
+- The `unit` argument of a helper with no arguments is still passed
+  (`r1 = 1`).
+- External calls to names that are not BPF helpers (kfuncs, BPF-to-BPF calls
+  to C functions) fail with "unsupported".
 - Helpers returning 32-bit values (e.g. `bpf_get_prandom_u32`, `__u32`) need
   a 32-bit OCaml result type and zero- or sign-extension, as clang does
   (`r0 <<= 32; r0 >>= 32`, or `r0 = w0` with `-mcpu=v3`). Neither is
@@ -186,9 +187,6 @@ counters).
 - Tail calls to other functions: eBPF has no general tail call; `call; exit`
   grows the stack and hits the verifier's 8-frame limit. BPF tail calls go
   through a program-array map.
-- Helper calls: helpers are called by number (`call 1`), not by name; a name
-  is a kfunc/extern for libbpf. Needs a mapping from `external` names to
-  helper ids.
 - Floats, vectors, atomics: not supported.
 - Stack checks: configure enables them for every arch other than amd64 and
   arm64, so `Cfg_stack_checks` inserts `Lstackcheck` in functions with calls,

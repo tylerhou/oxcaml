@@ -44,7 +44,10 @@ let emit_instr (i : Linear.instruction) =
     ins "%s = %s" (mem addressing_mode (reg i.arg.(1))) (reg i.arg.(0))
   | Lop (Intop Iadd) -> emit_binop i "+"
   | Lop (Intop Imul) -> emit_binop i "*"
-  | Lcall_op (Lextcall { func; _ }) -> ins "call %s" func
+  | Lcall_op (Lextcall { func; _ }) -> (
+    match Ebpf_helpers.id func with
+    | Some id -> ins "call %d" id
+    | None -> unsupported ("calling " ^ func ^ ", which is not a BPF helper,"))
   | _ -> unsupported "this instruction"
 
 let rec emit_all (i : Linear.instruction) =

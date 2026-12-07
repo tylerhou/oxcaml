@@ -1,7 +1,6 @@
 --- clang
 +++ ocaml
 @@ -1,2 +1,3 @@
--	call 5
 +	r1 = 1
-+	call bpf_ktime_get_ns
+ 	call 5
  	exit

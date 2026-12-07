@@ -62,7 +62,9 @@ Recommendation:
 ## 2. Removing OCaml-only data
 
 What must go: the module block, closure blocks, `gc_roots`, `camlX__entry`,
-and the `caml_curry*` references from closures.
+the `caml_curry*` references from closures, and the table of external
+primitive symbols that `asmgen.ml` adds to every unit (it still references
+helpers such as `bpf_ktime_get_ns` by name).
 
 | Option | How | Pros | Cons |
 |---|---|---|---|
@@ -113,7 +115,7 @@ To verify early:
 ## Order
 
 1. Level 1 harness (fails today, which is the point).
-2. Helpers as `call N`.
+2. Helpers as `call N` (done).
 3. Entry points and license via D.
 4. Reachability filter (2a).
 5. Level 1 shows no libbpf errors.

@@ -24,7 +24,7 @@ camlExternal_call__external_call_0_1:
 	.type camlExternal_call__external_call_0_1_code,%function
 camlExternal_call__external_call_0_1_code:
 	r1 = 1
-	call bpf_ktime_get_ns
+	call 5
 	exit
 	.size camlExternal_call__external_call_0_1_code,. - camlExternal_call__external_call_0_1_code
 	.text

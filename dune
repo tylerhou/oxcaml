@@ -587,6 +587,7 @@
   CSE
   dsl_helpers
   binary_emitter_helpers
+  ebpf_helpers
   emit
   emitaux
   fdo_info
