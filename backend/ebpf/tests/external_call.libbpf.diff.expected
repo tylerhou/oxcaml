@@ -1,12 +1,12 @@
 --- clang
 +++ ocaml
-@@ -1,10 +1,17 @@
+@@ -1,10 +1,19 @@
  == sections
--tracepoint/syscalls/sys_enter_execve TEXT
--license DATA
-+.text TEXT
 +.data DATA
 +.rel.data
+ tracepoint/syscalls/sys_enter_execve TEXT
++.text.caml.camlExternal_call__entry TEXT
+ license DATA
  == global symbols
 -D LICENSE
 -T external_call
@@ -17,8 +17,7 @@
 +T camlExternal_call__external_call_0_1_code
 +D camlExternal_call__gc_roots
  == license
--GPL
-+(none)
+ GPL
  == libbpf
 -program external_call
 +libbpf: elf: skipping relo section(4) .rel.data for section(3) .data

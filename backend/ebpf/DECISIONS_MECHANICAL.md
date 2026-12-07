@@ -192,3 +192,12 @@ shared code relies on their result types to resolve constructors such as
   rather than in `backend/ebpf/`.
 - Other external names fail with "unsupported" until kfuncs or BPF-to-BPF
   calls are supported.
+
+## `-function-sections` (`emit.ml`)
+
+- With `-function-sections`, each function goes in its own
+  `.text.caml.<symbol>` section, using the same naming and the same
+  `unsafe_set_internal_section_ref Text` workaround as arm64. This lets
+  `tests/mark_program.sh` rename one function's section to a program section
+  with `llvm-objcopy`, as a stand-in for compiler support (option D in
+  `LIBBPF_PLAN.md`).

@@ -58,7 +58,13 @@ let rec emit_all (i : Linear.instruction) =
 
 let fundecl (fundecl : Linear.fundecl) =
   let fun_sym = S.create_global fundecl.fun_name in
-  D.text ();
+  if !Clflags.function_sections
+  then (
+    D.switch_to_section_raw
+      ~names:[".text.caml." ^ S.encode fun_sym]
+      ~flags:(Some "ax") ~args:["@progbits"] ~is_delayed:false;
+    D.unsafe_set_internal_section_ref Text)
+  else D.text ();
   D.global fun_sym;
   D.type_symbol ~ty:Function fun_sym;
   D.define_symbol_label ~section:Text fun_sym;

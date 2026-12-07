@@ -66,7 +66,7 @@ camlCount_exec__weighted_1:
 camlCount_exec__exec_count_0:
 .LcamlCount_exec__exec_count_0:
 	.8byte	0
-	.text
+	.section .text.caml.camlCount_exec__$2b_0_3_code,"ax",@progbits
 	.globl	camlCount_exec__$2b_0_3_code
 	.type camlCount_exec__$2b_0_3_code,%function
 camlCount_exec__$2b_0_3_code:
@@ -74,7 +74,7 @@ camlCount_exec__$2b_0_3_code:
 	r0 += r2
 	exit
 	.size camlCount_exec__$2b_0_3_code,. - camlCount_exec__$2b_0_3_code
-	.text
+	.section .text.caml.camlCount_exec__$2a_1_4_code,"ax",@progbits
 	.globl	camlCount_exec__$2a_1_4_code
 	.type camlCount_exec__$2a_1_4_code,%function
 camlCount_exec__$2a_1_4_code:
@@ -82,7 +82,7 @@ camlCount_exec__$2a_1_4_code:
 	r0 *= r2
 	exit
 	.size camlCount_exec__$2a_1_4_code,. - camlCount_exec__$2a_1_4_code
-	.text
+	.section .text.caml.camlCount_exec__count_exec_2_5_code,"ax",@progbits
 	.globl	camlCount_exec__count_exec_2_5_code
 	.type camlCount_exec__count_exec_2_5_code,%function
 camlCount_exec__count_exec_2_5_code:
@@ -102,7 +102,7 @@ camlCount_exec__count_exec_2_5_code:
 	r0 = 1
 	exit
 	.size camlCount_exec__count_exec_2_5_code,. - camlCount_exec__count_exec_2_5_code
-	.text
+	.section .text.caml.camlCount_exec__entry,"ax",@progbits
 	.globl	camlCount_exec__entry
 	.type camlCount_exec__entry,%function
 camlCount_exec__entry:
