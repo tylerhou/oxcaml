@@ -133,3 +133,43 @@ Alternatives considered:
 - An all-zero module could go in `.bss.<name>`; it always uses `.data.<name>`.
 - Module names are not escaped or truncated for the section name. libbpf map
   names derived from long section names may be truncated.
+
+## `-freestanding`: no OCaml-only data
+
+### Decision
+With `-freestanding`, a unit is compiled without the pieces only the OCaml
+runtime uses: the module block, static closure blocks (including ones To_cmm
+lifts itself), the `gc_roots` table, the module initialisation function
+(`entry`) and the table of external primitive references. Function code and
+other static data are emitted as usual.
+
+### Why
+eBPF has no runtime to run module initialisation or scan GC roots, and libbpf
+rejects the leftovers: closures reference `caml_curry*` (an undefined extern),
+the primitive table references helpers by name, and relocations inside
+`.data` are ignored. Not generating them is simpler and more predictable than
+filtering the output afterwards (option 2b in `LIBBPF_PLAN.md`).
+
+### Semantics
+- Module initialisation must not run any code (its Cmm body must just return
+  symbols). Otherwise: "-freestanding: module initialisation must not run any
+  code". Values must therefore be static, e.g. via `[@@static]`.
+- No emitted function or data item may refer to an omitted symbol, so
+  functions cannot be used as values. Otherwise: "-freestanding: X refers to
+  Y, which is a module block or closure and is not emitted".
+- Not specific to eBPF; on native targets the result is not a runnable OCaml
+  unit, only code and data.
+
+### Implementation
+- `driver/oxcaml_flags.ml{,i}`, `driver/oxcaml_args.ml{,i}`: the flag.
+- `to_cmm_static.ml`: the module block and static closure blocks are recorded
+  as omitted (`To_cmm_result.omit_symbols`) instead of emitted.
+  `to_cmm_set_of_closures.ml` does the same for closures lifted by To_cmm.
+- `to_cmm.ml`: no `gc_roots` or `entry`; checks the initialisation body, then
+  walks every emitted function and data item for references to omitted
+  symbols. The walk is on Cmm because Flambda's free names over-approximate:
+  a direct call still names the callee's closure.
+- `asmgen.ml`: skips the external primitive reference table.
+
+### Known gaps
+See the `-freestanding` section of `TODO.md`.

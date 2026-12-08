@@ -119,7 +119,12 @@ To verify early:
 3. Entry points and license via D (done: tests compile with
    `-function-sections`, then `tests/mark_program.sh` renames the program's
    section and adds the license, both taken from the test's `.c` file).
-4. Reachability filter (2a).
-5. Level 1 shows no libbpf errors.
+4. Remove OCaml-only data (done with 2b instead of 2a: `-freestanding`, see
+   `OXCAML_CHANGES.md`). Tests compile with it. Left in `count_exec`: the
+   `Counters` submodule block (`Pmakeblock_2`, with a `.data` relocation),
+   and the `+`/`*` functions, which `-function-sections` puts in their own
+   sections, so libbpf lists them as programs.
+5. Level 1 shows no libbpf errors (done for both tests), and no extra
+   programs or maps.
 6. Level 2 and 3, by hand.
 7. Replace D with attributes (A) and import into Merlin.

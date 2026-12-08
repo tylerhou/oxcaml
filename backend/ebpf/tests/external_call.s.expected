@@ -1,24 +1,3 @@
-	.data
-	.p2align	3
-	.globl	camlExternal_call__gc_roots
-camlExternal_call__gc_roots:
-.LcamlExternal_call__gc_roots:
-	.8byte	0
-	.data
-	.p2align	3
-	.8byte	1792
-	.globl	camlExternal_call
-camlExternal_call:
-.LcamlExternal_call:
-	.8byte	camlExternal_call__external_call_0_1
-	.data
-	.p2align	3
-	.8byte	3063
-	.globl	camlExternal_call__external_call_0_1
-camlExternal_call__external_call_0_1:
-.LcamlExternal_call__external_call_0_1:
-	.8byte	camlExternal_call__external_call_0_1_code
-	.8byte	0x180000000000005
 	.section .text.caml.camlExternal_call__external_call_0_1_code,"ax",@progbits
 	.globl	camlExternal_call__external_call_0_1_code
 	.type camlExternal_call__external_call_0_1_code,%function
@@ -27,13 +6,3 @@ camlExternal_call__external_call_0_1_code:
 	call 5
 	exit
 	.size camlExternal_call__external_call_0_1_code,. - camlExternal_call__external_call_0_1_code
-	.section .text.caml.camlExternal_call__entry,"ax",@progbits
-	.globl	camlExternal_call__entry
-	.type camlExternal_call__entry,%function
-camlExternal_call__entry:
-	r0 = 1
-	exit
-	.size camlExternal_call__entry,. - camlExternal_call__entry
-	.data
-	.p2align	3
-	.8byte	bpf_ktime_get_ns

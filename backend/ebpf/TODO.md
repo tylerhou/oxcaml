@@ -198,6 +198,10 @@ counters).
 
 - Merlin has not been updated for the `parsing/builtin_attributes.ml` change;
   the Merlin CI check will fail until `import-ocaml-source.sh` is run.
+- Functions are rejected in `[@@static]` modules (only constants and record
+  literals are allowed). Easy change if wanted, to keep accessors next to
+  their state: also accept `Texp_function` in `register_static_module`;
+  functions never hold heap state.
 - Each static block keeps its 8-byte OCaml header, visible in a libbpf map.
 - All-zero modules could go in `.bss.<name>`; they always use `.data.<name>`.
 - Section names are only `.data.` plus the module's own name, lowercased:

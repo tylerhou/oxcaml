@@ -13,6 +13,7 @@ let template =
    -nopervasives
    -O3
    -function-sections
+   -freestanding
    -S
    -c
    %{deps})))

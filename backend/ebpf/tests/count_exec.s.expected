@@ -1,47 +1,5 @@
 	.data
 	.p2align	3
-	.globl	camlCount_exec__gc_roots
-camlCount_exec__gc_roots:
-.LcamlCount_exec__gc_roots:
-	.8byte	0
-	.data
-	.p2align	3
-	.8byte	4864
-	.globl	camlCount_exec
-camlCount_exec:
-.LcamlCount_exec:
-	.8byte	camlCount_exec__$2b_0_3
-	.8byte	camlCount_exec__$2a_1_4
-	.8byte	camlCount_exec__Pmakeblock_2
-	.8byte	camlCount_exec__count_exec_2_5
-	.data
-	.p2align	3
-	.8byte	3063
-	.globl	camlCount_exec__count_exec_2_5
-camlCount_exec__count_exec_2_5:
-.LcamlCount_exec__count_exec_2_5:
-	.8byte	camlCount_exec__count_exec_2_5_code
-	.8byte	0x180000000000005
-	.data
-	.p2align	3
-	.8byte	4087
-	.globl	camlCount_exec__$2a_1_4
-camlCount_exec__$2a_1_4:
-.LcamlCount_exec__$2a_1_4:
-	.8byte	caml_curryI_I_RI
-	.8byte	0x280000000000007
-	.8byte	camlCount_exec__$2a_1_4_code
-	.data
-	.p2align	3
-	.8byte	4087
-	.globl	camlCount_exec__$2b_0_3
-camlCount_exec__$2b_0_3:
-.LcamlCount_exec__$2b_0_3:
-	.8byte	caml_curryI_I_RI
-	.8byte	0x280000000000007
-	.8byte	camlCount_exec__$2b_0_3_code
-	.data
-	.p2align	3
 	.8byte	2816
 	.globl	camlCount_exec__Pmakeblock_2
 camlCount_exec__Pmakeblock_2:
@@ -102,12 +60,3 @@ camlCount_exec__count_exec_2_5_code:
 	r0 = 1
 	exit
 	.size camlCount_exec__count_exec_2_5_code,. - camlCount_exec__count_exec_2_5_code
-	.section .text.caml.camlCount_exec__entry,"ax",@progbits
-	.globl	camlCount_exec__entry
-	.type camlCount_exec__entry,%function
-camlCount_exec__entry:
-	r0 = 1
-	exit
-	.size camlCount_exec__entry,. - camlCount_exec__entry
-	.data
-	.p2align	3

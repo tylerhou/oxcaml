@@ -10,6 +10,7 @@
    -nopervasives
    -O3
    -function-sections
+   -freestanding
    -S
    -c
    %{deps})))
@@ -143,6 +144,7 @@
    -nopervasives
    -O3
    -function-sections
+   -freestanding
    -S
    -c
    %{deps})))

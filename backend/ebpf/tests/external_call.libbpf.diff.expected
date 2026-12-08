@@ -1,25 +1,14 @@
 --- clang
 +++ ocaml
-@@ -1,10 +1,19 @@
- == sections
-+.data DATA
-+.rel.data
+@@ -2,9 +2,8 @@
  tracepoint/syscalls/sys_enter_execve TEXT
-+.text.caml.camlExternal_call__entry TEXT
  license DATA
  == global symbols
 -D LICENSE
 -T external_call
-+U bpf_ktime_get_ns
-+D camlExternal_call
-+T camlExternal_call__entry
-+D camlExternal_call__external_call_0_1
 +T camlExternal_call__external_call_0_1_code
-+D camlExternal_call__gc_roots
  == license
  GPL
  == libbpf
 -program external_call
-+libbpf: elf: skipping relo section(4) .rel.data for section(3) .data
-+libbpf: failed to find BTF for extern 'bpf_ktime_get_ns': -3
-+Error: failed to open BPF object file: No such process
++program camlExternal_call__external_call_0_1_code

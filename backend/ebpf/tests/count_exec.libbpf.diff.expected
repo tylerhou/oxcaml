@@ -1,6 +1,6 @@
 --- clang
 +++ ocaml
-@@ -1,15 +1,30 @@
+@@ -1,15 +1,24 @@
  == sections
 +.data DATA
 +.rel.data
@@ -10,31 +10,25 @@
  tracepoint/syscalls/sys_enter_execve TEXT
  .reltracepoint/syscalls/sys_enter_execve
 -.bss BSS
-+.text.caml.camlCount_exec__entry TEXT
  license DATA
  == global symbols
 -D LICENSE
 -T count_exec
 -B exec_count
 -B weighted
-+D camlCount_exec
-+D camlCount_exec__$2a_1_4
 +T camlCount_exec__$2a_1_4_code
-+D camlCount_exec__$2b_0_3
 +T camlCount_exec__$2b_0_3_code
 +D camlCount_exec__Pmakeblock_2
-+D camlCount_exec__count_exec_2_5
 +T camlCount_exec__count_exec_2_5_code
-+T camlCount_exec__entry
 +D camlCount_exec__exec_count_0
-+D camlCount_exec__gc_roots
 +D camlCount_exec__weighted_1
-+U caml_curryI_I_RI
  == license
  GPL
  == libbpf
 -map bss
 -program count_exec
-+libbpf: elf: skipping relo section(4) .rel.data for section(3) .data
-+libbpf: failed to find BTF for extern 'caml_curryI_I_RI': -3
-+Error: failed to open BPF object file: No such process
++map data
++map data_counters
++program camlCount_exec__$2b_0_3_code
++program camlCount_exec__$2a_1_4_code
++program camlCount_exec__count_exec_2_5_code
