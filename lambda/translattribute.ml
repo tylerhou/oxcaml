@@ -59,6 +59,9 @@ let is_regalloc_param_attribute =
 let is_cold_attribute =
   [ "cold", Return ]
 
+let is_ebpf_program_attribute =
+  [ "ebpf.program", Return ]
+
 let is_opaque_attribute =
   [ "opaque", Return ]
 
@@ -476,6 +479,21 @@ let add_cold_attribute expr loc attributes =
       expr
   | _ -> expr
 
+let add_ebpf_program_attribute expr loc attributes =
+  match expr with
+  | Lfunction ({ attr } as funct) -> (
+    match find_attribute is_ebpf_program_attribute attributes with
+    | None -> expr
+    | Some _ as attribute -> (
+      match parse_regalloc_param_attribute attribute with
+      | None -> expr
+      | Some _ as ebpf_program ->
+        if Option.is_some attr.ebpf_program then
+          Location.prerr_warning loc
+            (Warnings.Duplicated_attribute "ebpf.program");
+        lfunction_with_attr ~attr:{ attr with ebpf_program } funct))
+  | _ -> expr
+
 let add_tmc_attribute expr loc attributes =
   match expr with
   | Lfunction funct ->
@@ -630,6 +648,9 @@ let add_function_attributes lam loc attr =
   in
   let lam =
     add_cold_attribute lam loc attr
+  in
+  let lam =
+    add_ebpf_program_attribute lam loc attr
   in
   let lam =
     add_tmc_attribute lam loc attr

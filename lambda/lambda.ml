@@ -1214,6 +1214,7 @@ type function_attribute = {
   regalloc: regalloc_attribute;
   regalloc_param: regalloc_param_attribute;
   cold: bool;
+  ebpf_program: string option;
   is_a_functor: bool;
   is_opaque: bool;
   stub: bool;
@@ -1736,6 +1737,7 @@ let default_function_attribute = {
   regalloc = Default_regalloc;
   regalloc_param = Default_regalloc_params;
   cold = false;
+  ebpf_program = None;
   is_a_functor = false;
   is_opaque = false;
   stub = false;
@@ -4023,6 +4025,8 @@ let icmp cmp size x y ~loc = binary (Icmp (size, cmp)) x y ~loc
 let phys_equal x y ~loc = Lprim (Pphys_equal Eq, [x;y], loc)
 
 let static_cast ~src ~dst arg ~loc = unary (Static_cast {src; dst}) arg ~loc
+
+let ebpf_license = ref None
 
 module Static_storage = struct
   let idents : (string * Location.t) Ident.Tbl.t = Ident.Tbl.create 16

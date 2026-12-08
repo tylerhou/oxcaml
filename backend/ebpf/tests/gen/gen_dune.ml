@@ -12,7 +12,6 @@ let template =
    -nostdlib
    -nopervasives
    -O3
-   -function-sections
    -freestanding
    -S
    -c
@@ -83,7 +82,6 @@ let template =
   (and
    (= %{env:ARCH=amd64} ebpf)
    %{bin-available:llvm-mc}
-   %{bin-available:llvm-objcopy}
    %{bin-available:llvm-objdump}
    %{bin-available:llvm-readelf}
    %{bin-available:llvm-nm}
@@ -107,19 +105,12 @@ let template =
     %{dep:${name}.s}
     -o
     ${name}.ml.o)
-   (run
-    sh
-    %{dep:mark_program.sh}
-    ${name}.ml.o
-    ${name}.prog.o
-    "caml${Name}__${name}_[0-9_]+_code"
-    %{dep:${name}.c})
    (with-stdout-to
     ${name}.clang.libbpf
     (run sh %{dep:libbpf.sh} ${name}.clang.o))
    (with-stdout-to
     ${name}.libbpf
-    (run sh %{dep:libbpf.sh} ${name}.prog.o))
+    (run sh %{dep:libbpf.sh} ${name}.ml.o))
    (with-stdout-to
     ${name}.libbpf.diff
     (with-accepted-exit-codes

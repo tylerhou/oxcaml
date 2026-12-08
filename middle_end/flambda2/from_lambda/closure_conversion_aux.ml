@@ -897,6 +897,8 @@ module Function_decls = struct
 
     let cold t = t.attr.cold
 
+    let ebpf_program t = t.attr.ebpf_program
+
     let loop t = t.attr.loop
 
     let is_a_functor t = t.attr.is_a_functor

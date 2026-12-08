@@ -9,7 +9,6 @@
    -nostdlib
    -nopervasives
    -O3
-   -function-sections
    -freestanding
    -S
    -c
@@ -80,7 +79,6 @@
   (and
    (= %{env:ARCH=amd64} ebpf)
    %{bin-available:llvm-mc}
-   %{bin-available:llvm-objcopy}
    %{bin-available:llvm-objdump}
    %{bin-available:llvm-readelf}
    %{bin-available:llvm-nm}
@@ -104,19 +102,12 @@
     %{dep:count_exec.s}
     -o
     count_exec.ml.o)
-   (run
-    sh
-    %{dep:mark_program.sh}
-    count_exec.ml.o
-    count_exec.prog.o
-    "camlCount_exec__count_exec_[0-9_]+_code"
-    %{dep:count_exec.c})
    (with-stdout-to
     count_exec.clang.libbpf
     (run sh %{dep:libbpf.sh} count_exec.clang.o))
    (with-stdout-to
     count_exec.libbpf
-    (run sh %{dep:libbpf.sh} count_exec.prog.o))
+    (run sh %{dep:libbpf.sh} count_exec.ml.o))
    (with-stdout-to
     count_exec.libbpf.diff
     (with-accepted-exit-codes
@@ -143,7 +134,6 @@
    -nostdlib
    -nopervasives
    -O3
-   -function-sections
    -freestanding
    -S
    -c
@@ -214,7 +204,6 @@
   (and
    (= %{env:ARCH=amd64} ebpf)
    %{bin-available:llvm-mc}
-   %{bin-available:llvm-objcopy}
    %{bin-available:llvm-objdump}
    %{bin-available:llvm-readelf}
    %{bin-available:llvm-nm}
@@ -238,19 +227,12 @@
     %{dep:external_call.s}
     -o
     external_call.ml.o)
-   (run
-    sh
-    %{dep:mark_program.sh}
-    external_call.ml.o
-    external_call.prog.o
-    "camlExternal_call__external_call_[0-9_]+_code"
-    %{dep:external_call.c})
    (with-stdout-to
     external_call.clang.libbpf
     (run sh %{dep:libbpf.sh} external_call.clang.o))
    (with-stdout-to
     external_call.libbpf
-    (run sh %{dep:libbpf.sh} external_call.prog.o))
+    (run sh %{dep:libbpf.sh} external_call.ml.o))
    (with-stdout-to
     external_call.libbpf.diff
     (with-accepted-exit-codes

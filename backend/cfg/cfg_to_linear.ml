@@ -511,6 +511,16 @@ let run cfg_with_layout =
     fun_num_stack_slots = cfg.fun_num_stack_slots;
     fun_frame_required = cfg.fun_frame_required;
     fun_prologue_required = cfg.fun_prologue_required;
+    fun_ebpf_program =
+      List.find_map
+        (fun (option : Cfg.codegen_option) ->
+          match option with
+          | Ebpf_program section -> Some section
+          | Reduce_code_size | No_CSE | Use_linscan_regalloc | Use_regalloc _
+          | Use_regalloc_param _ | Cold | Assume_zero_alloc _
+          | Check_zero_alloc _ ->
+            None)
+        cfg.fun_codegen_options;
     fun_phantom_lets =
       Backend_var.Map.map
         (fun (provenance, defining_expr) ->

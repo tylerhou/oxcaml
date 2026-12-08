@@ -46,6 +46,7 @@ type error =
 | Static_module_not_a_structure
 | Static_module_unsupported of string
 | Static_module_binding_not_allowed
+| Ebpf_license_not_a_string
 
 exception Error of Location.t * error
 
@@ -683,6 +684,7 @@ let rec compile_functor ~scopes mexp coercion root_path loc =
         regalloc = Default_regalloc;
         regalloc_param = Default_regalloc_params;
         cold = false;
+        ebpf_program = None;
         is_a_functor = true;
         is_opaque = false;
         zero_alloc = Default_zero_alloc;
@@ -1270,9 +1272,27 @@ let module_block_size component_names coercion =
   | Tcoerce_kindtemplate _
   | Tcoerce_invalid -> assert false
 
+let ebpf_license (str : structure) =
+  List.find_map
+    (fun item ->
+      match item.str_desc with
+      | Tstr_attribute
+          ({ attr_name = { loc; _ }; attr_payload; _ } as attr)
+        when Builtin_attributes.has_attribute "ebpf.license" [attr] ->
+          begin match attr_payload with
+          | PStr [{ pstr_desc = Pstr_eval (
+              { pexp_desc = Pexp_constant
+                  { pconst_desc = Pconst_string (s, _, _); _ }; _ }, _); _ }]
+            -> Some s
+          | _ -> raise (Error (loc, Ebpf_license_not_a_string))
+          end
+      | _ -> None)
+    str.str_items
+
 let transl_implementation compilation_unit impl ~loc =
   reset_labels ();
   Lambda.Static_storage.reset ();
+  (let str, _, _ = impl in Lambda.ebpf_license := ebpf_license str);
   primitive_declarations := [];
   Translprim.clear_used_primitives ();
   let scopes = enter_compilation_unit ~scopes:empty_scopes compilation_unit in
@@ -1633,6 +1653,7 @@ let transl_instance instance_unit ~runtime_args ~main_module_block_repr =
   if (runtime_args = []) then
     Misc.fatal_error "Trying to instantiate but passing no arguments";
   Lambda.Static_storage.reset ();
+  Lambda.ebpf_license := None;
   transl_instance_impl instance_unit ~runtime_args
     ~main_module_block_repr
 
@@ -2038,6 +2059,10 @@ let report_error loc = function
       Location.errorf ~loc
         "Only a structure can be annotated with %a."
         Style.inline_code "[@@static]"
+  | Ebpf_license_not_a_string ->
+      Location.errorf ~loc "%a takes a string literal, such as %a."
+        Style.inline_code "[@@@ebpf.license]"
+        Style.inline_code "\"GPL\""
   | Static_module_binding_not_allowed ->
       Location.errorf ~loc
         "Only constants and records can be bound in a %a module."

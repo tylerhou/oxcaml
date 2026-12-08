@@ -1285,7 +1285,8 @@ let function_attribute ppf t =
   | Regalloc_params params ->
       List.iter (fun param -> fprintf ppf "regalloc_param(%S)@ " param) params
   end;
-  if t.cold then fprintf ppf "cold@ "
+  if t.cold then fprintf ppf "cold@ ";
+  Option.iter (fprintf ppf "ebpf_program(%S)@ ") t.ebpf_program
 
 let apply_tailcall_attribute ppf = function
   | Default_tailcall -> ()

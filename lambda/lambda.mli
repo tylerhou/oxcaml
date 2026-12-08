@@ -959,6 +959,8 @@ type function_attribute = {
   regalloc: regalloc_attribute;
   regalloc_param: regalloc_param_attribute;
   cold: bool;  (* [@cold] attribute - hints that function is rarely called *)
+  ebpf_program: string option;
+    (* [@ebpf.program "section"]: an eBPF program entry point *)
   is_a_functor: bool;
   is_opaque: bool;
   stub: bool;
@@ -1687,3 +1689,6 @@ module Static_storage : sig
 
   val find_symbol : string -> string option
 end
+
+(** The [[@@@ebpf.license "..."]] of the unit being compiled. *)
+val ebpf_license : string option ref

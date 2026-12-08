@@ -1,4 +1,4 @@
-	.section .text.caml.camlExternal_call__external_call_0_1_code,"ax",@progbits
+	.section tracepoint/syscalls/sys_enter_execve,"ax",@progbits
 	.globl	camlExternal_call__external_call_0_1_code
 	.type camlExternal_call__external_call_0_1_code,%function
 camlExternal_call__external_call_0_1_code:
@@ -6,3 +6,5 @@ camlExternal_call__external_call_0_1_code:
 	call 5
 	exit
 	.size camlExternal_call__external_call_0_1_code,. - camlExternal_call__external_call_0_1_code
+	.section license,"aw",@progbits
+	.ascii	"GPL\0"

@@ -13,16 +13,13 @@ Ranked by what most limits real, loadable eBPF programs. Items near the top
 block the ones below them or silently produce wrong code. The sections after
 this one have the details.
 
-1. **Loadable output.** Nothing we generate can be loaded by libbpf, so
-   nothing can be tested for correctness. Needs:
-   - a way to mark an OCaml function as a program entry point with its section
-     name (`SEC("tracepoint/...")`), and a `license` section;
-   - no OCaml-only data (module block, closures, `gc_roots`, `caml_curry*`
-     references, the table of external primitive symbols that `asmgen.ml`
-     adds to every unit, `.data` relocations to code).
-
-   This also allows running tests (`BPF_PROG_TEST_RUN` or a userspace
-   interpreter) instead of only diffing text.
+1. **Loadable output.** libbpf can now open both tests' objects (with
+   `-freestanding`, `[@ebpf.program]` and `[@@@ebpf.license]`). Left:
+   - the Merlin import for the attributes and `-freestanding`;
+   - program symbols are mangled, and libbpf uses them as program names;
+   - `[@@static]` submodule blocks (`Pmakeblock_2` in `count_exec`) are
+     still emitted, giving an extra `.data` map with a relocation;
+   - loading and running needs root (plan steps 6, Levels 2 and 3).
 
    See `LIBBPF_PLAN.md`; `tests/*.libbpf.diff.expected` track progress.
 2. **Calls clobber r0-r5** (`destroyed_at_*`, `is_destruction_point`). Values

@@ -58,13 +58,12 @@ let rec emit_all (i : Linear.instruction) =
 
 let fundecl (fundecl : Linear.fundecl) =
   let fun_sym = S.create_global fundecl.fun_name in
-  if !Clflags.function_sections
-  then (
-    D.switch_to_section_raw
-      ~names:[".text.caml." ^ S.encode fun_sym]
-      ~flags:(Some "ax") ~args:["@progbits"] ~is_delayed:false;
-    D.unsafe_set_internal_section_ref Text)
-  else D.text ();
+  (match fundecl.fun_ebpf_program with
+  | Some section ->
+    D.switch_to_section_raw ~names:[section] ~flags:(Some "ax")
+      ~args:["@progbits"] ~is_delayed:false;
+    D.unsafe_set_internal_section_ref Text
+  | None -> D.text ());
   D.global fun_sym;
   D.type_symbol ~ty:Function fun_sym;
   D.define_symbol_label ~section:Text fun_sym;
@@ -95,7 +94,13 @@ let begin_assembly (_ : (module Compiler_owee.Unix_intf.S)) =
       Buffer.add_string line "\n";
       Emitaux.emit_buffer line)
 
-let end_assembly () = ()
+let end_assembly () =
+  match !Lambda.ebpf_license with
+  | None -> ()
+  | Some license ->
+    D.switch_to_section_raw ~names:["license"] ~flags:(Some "aw")
+      ~args:["@progbits"] ~is_delayed:false;
+    D.string (license ^ "\000")
 
 let register_expect_asm_callback (_ : string -> unit) = ()
 

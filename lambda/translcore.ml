@@ -1521,6 +1521,7 @@ and transl_exp0 ~in_new_scope ~scopes (layout : Lambda.layout) e =
           regalloc = Default_regalloc;
           regalloc_param = Default_regalloc_params;
           cold = false;
+          ebpf_program = None;
           is_a_functor = false;
           is_opaque = false;
           stub = false;

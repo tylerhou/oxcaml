@@ -2812,8 +2812,8 @@ let make_unboxed_function_wrapper acc function_slot ~unarized_params:params
         (Zero_alloc_attribute.from_lambda
            (Function_decl.zero_alloc_attribute decl))
       ~is_a_functor:(Function_decl.is_a_functor decl)
-      ~cold:false ~is_opaque:false ~recursive ~newer_version_of:None
-      ~cost_metrics
+      ~cold:false ~ebpf_program:None ~is_opaque:false ~recursive
+      ~newer_version_of:None ~cost_metrics
       ~inlining_arguments:(Inlining_arguments.create ~round:0)
       ~dbg ~is_tupled ~is_my_closure_used:true ~inlining_decision
       ~absolute_history ~relative_history ~loopify:Never_loopify
@@ -3233,6 +3233,7 @@ let close_one_function acc ~code_id ~external_env ~by_function_slot
            (Function_decl.zero_alloc_attribute decl))
       ~is_a_functor:(Function_decl.is_a_functor decl)
       ~cold:(Function_decl.cold decl)
+      ~ebpf_program:(Function_decl.ebpf_program decl)
       ~is_opaque:(Function_decl.is_opaque decl)
       ~recursive ~newer_version_of:None ~cost_metrics
       ~inlining_arguments:(Inlining_arguments.create ~round:0)
@@ -3401,6 +3402,7 @@ let close_functions acc external_env ~current_alloc_region ~current_region
             ~stub:(Function_decl.stub decl) ~inline:Never_inline
             ~zero_alloc_attribute ~poll_attribute ~regalloc_attribute
             ~regalloc_param_attribute ~cold:(Function_decl.cold decl)
+            ~ebpf_program:(Function_decl.ebpf_program decl)
             ~is_a_functor:(Function_decl.is_a_functor decl)
             ~is_opaque:(Function_decl.is_opaque decl)
             ~recursive:(Function_decl.recursive decl)
@@ -3780,6 +3782,7 @@ let wrap_partial_application acc env apply_continuation (apply : IR.apply)
         regalloc = Default_regalloc;
         regalloc_param = Default_regalloc_params;
         cold = false;
+        ebpf_program = None;
         is_a_functor = false;
         is_opaque = false;
         stub = true;

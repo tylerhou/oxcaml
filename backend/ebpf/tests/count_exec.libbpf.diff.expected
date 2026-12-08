@@ -1,12 +1,11 @@
 --- clang
 +++ ocaml
-@@ -1,15 +1,24 @@
+@@ -1,15 +1,21 @@
  == sections
++.text TEXT
 +.data DATA
 +.rel.data
 +.data.counters DATA
-+.text.caml.camlCount_exec__$2b_0_3_code TEXT
-+.text.caml.camlCount_exec__$2a_1_4_code TEXT
  tracepoint/syscalls/sys_enter_execve TEXT
  .reltracepoint/syscalls/sys_enter_execve
 -.bss BSS
@@ -29,6 +28,4 @@
 -program count_exec
 +map data
 +map data_counters
-+program camlCount_exec__$2b_0_3_code
-+program camlCount_exec__$2a_1_4_code
 +program camlCount_exec__count_exec_2_5_code

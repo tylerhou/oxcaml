@@ -158,6 +158,8 @@ let builtin_attrs =
   ; "represent_as_float_array"
   ; "immediate_all_void_constructor"
   ; "static"
+  ; "ebpf.program"
+  ; "ebpf.license"
   ]
 
 let builtin_attrs =

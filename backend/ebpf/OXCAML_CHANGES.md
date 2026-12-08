@@ -173,3 +173,57 @@ filtering the output afterwards (option 2b in `LIBBPF_PLAN.md`).
 
 ### Known gaps
 See the `-freestanding` section of `TODO.md`.
+
+## `[@ebpf.program]` and `[@@@ebpf.license]` attributes
+
+### Decision
+```ocaml
+let[@ebpf.program "tracepoint/syscalls/sys_enter_execve"] count_exec _ctx =
+  ...
+
+[@@@ebpf.license "GPL"]
+```
+`[@ebpf.program "section"]` marks a function as a BPF program entry point,
+placed in the given ELF section (C's `SEC("...")`, from which libbpf derives
+the program type and attach point). `[@@@ebpf.license "..."]` gives the
+unit's license, emitted as libbpf's `license` section.
+
+### Why
+- Named for what they mean (a program, a license) rather than the mechanism
+  (a section), so the compiler can also use them: non-program functions stay
+  in `.text` as BPF-to-BPF subprograms, and later the program symbol could be
+  unmangled or its signature checked.
+- `ebpf.` namespaced, since the meaning is libbpf's.
+- Threaded through the compiler like `[@cold]` rather than through a side
+  table keyed by symbol: Simplify renames code ids (and so their symbols) as
+  it rewrites functions, so only data carried in `Code_metadata` survives.
+  Options compared in `LIBBPF_PLAN.md` (A, C, D).
+
+### Semantics
+- `[@ebpf.program]` takes a string literal; otherwise warning 47, and the
+  attribute is ignored. Only the eBPF backend reads it.
+- `[@@@ebpf.license]` must be a top-level structure item with a string
+  literal; otherwise "[@@@ebpf.license] takes a string literal, such as
+  "GPL"." Only the eBPF backend reads it.
+- Specialised or wrapper copies of a function made by the compiler do not
+  inherit `[@ebpf.program]`.
+
+### Implementation
+- `parsing/builtin_attributes.ml`: both attributes are builtin.
+- `lambda/lambda.ml{,i}`: `function_attribute.ebpf_program`, and
+  `Lambda.ebpf_license`; `translattribute.ml` parses the function attribute,
+  `translmod.ml` the floating one (and marks it used); `printlambda.ml`.
+- Flambda 2: `Function_decl.ebpf_program` (`closure_conversion_aux`) into
+  `Code_metadata.ebpf_program` (create, print, equality), kept by Simplify
+  when it rebuilds code (`simplify_set_of_closures.ml`), `None` for
+  compiler-generated code.
+- `to_cmm_set_of_closures.ml`: `Cmm.Ebpf_program section` codegen option,
+  converted to `Cfg.Ebpf_program` and then `Linear.fundecl.fun_ebpf_program`
+  (`cfg_to_linear.ml`). Exhaustive matches updated in `printcmm.ml`,
+  `zero_alloc_checker.ml`, `llvmize.ml` and `regalloc_rewrite.ml`.
+- `backend/ebpf/emit.ml` puts the function in the section, and emits the
+  license at the end of the unit.
+
+### Known gaps
+- Merlin has not been updated for the new attributes.
+- Program symbols are still mangled.

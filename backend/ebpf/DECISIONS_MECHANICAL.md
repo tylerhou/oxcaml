@@ -193,11 +193,15 @@ shared code relies on their result types to resolve constructors such as
 - Other external names fail with "unsupported" until kfuncs or BPF-to-BPF
   calls are supported.
 
-## `-function-sections` (`emit.ml`)
+## Program sections and license (`emit.ml`)
 
-- With `-function-sections`, each function goes in its own
-  `.text.caml.<symbol>` section, using the same naming and the same
-  `unsafe_set_internal_section_ref Text` workaround as arm64. This lets
-  `tests/mark_program.sh` rename one function's section to a program section
-  with `llvm-objcopy`, as a stand-in for compiler support (option D in
-  `LIBBPF_PLAN.md`).
+- A function with `[@ebpf.program "section"]` (`Linear.fundecl.
+  fun_ebpf_program`) goes in that section, flagged `"ax"`. Other functions
+  go in `.text`, where libbpf treats them as BPF-to-BPF subprograms.
+  `-function-sections` is ignored: libbpf would list each `.text.<name>`
+  section as a program.
+- Switching to a named code section uses the same
+  `unsafe_set_internal_section_ref Text` workaround as arm64.
+- `[@@@ebpf.license "..."]` (`Lambda.ebpf_license`) is emitted at the end of
+  the unit as a `license` section holding the NUL-terminated string, with no
+  symbol: libbpf only reads the section.

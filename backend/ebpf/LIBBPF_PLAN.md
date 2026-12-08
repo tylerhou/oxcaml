@@ -116,15 +116,16 @@ To verify early:
 
 1. Level 1 harness (fails today, which is the point).
 2. Helpers as `call N` (done).
-3. Entry points and license via D (done: tests compile with
-   `-function-sections`, then `tests/mark_program.sh` renames the program's
-   section and adds the license, both taken from the test's `.c` file).
+3. Entry points and license via D (done; replaced by step 7).
 4. Remove OCaml-only data (done with 2b instead of 2a: `-freestanding`, see
-   `OXCAML_CHANGES.md`). Tests compile with it. Left in `count_exec`: the
-   `Counters` submodule block (`Pmakeblock_2`, with a `.data` relocation),
-   and the `+`/`*` functions, which `-function-sections` puts in their own
-   sections, so libbpf lists them as programs.
-5. Level 1 shows no libbpf errors (done for both tests), and no extra
-   programs or maps.
+   `OXCAML_CHANGES.md`). Left in `count_exec`: the `Counters` submodule
+   block (`Pmakeblock_2`, with a `.data` relocation).
+5. Level 1 shows no libbpf errors (done for both tests). `count_exec` still
+   has an extra `.data` map from `Pmakeblock_2`.
 6. Level 2 and 3, by hand.
-7. Replace D with attributes (A) and import into Merlin.
+7. Attributes (A) instead of D (done, except the Merlin import):
+   `[@ebpf.program "section"]` on a function and `[@@@ebpf.license "..."]`,
+   see `OXCAML_CHANGES.md`. Non-program functions stay in `.text` as
+   BPF-to-BPF subprograms. Program symbols are still mangled
+   (`camlCount_exec__count_exec_2_5_code`), and libbpf uses them as program
+   names.

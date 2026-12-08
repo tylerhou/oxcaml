@@ -427,6 +427,8 @@ module Function_decls : sig
 
     val cold : t -> bool
 
+    val ebpf_program : t -> string option
+
     val loop : t -> Lambda.loop_attribute
 
     val is_a_functor : t -> bool
