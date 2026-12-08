@@ -40,7 +40,7 @@ camlCount_exec__$2a_1_4_code:
 	r0 *= r2
 	exit
 	.size camlCount_exec__$2a_1_4_code,. - camlCount_exec__$2a_1_4_code
-	.section tracepoint/syscalls/sys_enter_execve,"ax",@progbits
+	.section syscall,"ax",@progbits
 	.globl	camlCount_exec__count_exec_2_5_code
 	.type camlCount_exec__count_exec_2_5_code,%function
 camlCount_exec__count_exec_2_5_code:
@@ -57,7 +57,7 @@ camlCount_exec__count_exec_2_5_code:
 	r0 += r3
 	r0 += r2
 	*(u64 *)(r1 + 0) = r0
-	r0 = 1
+	r0 = 0
 	exit
 	.size camlCount_exec__count_exec_2_5_code,. - camlCount_exec__count_exec_2_5_code
 	.section license,"aw",@progbits

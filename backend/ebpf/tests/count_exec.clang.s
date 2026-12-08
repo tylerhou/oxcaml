@@ -1,6 +1,6 @@
 	.text
 	.file	"count_exec.c"
-	.section	"tracepoint/syscalls/sys_enter_execve","ax",@progbits
+	.section	syscall,"ax",@progbits
 	.globl	count_exec
 	.p2align	3
 	.type	count_exec,@function

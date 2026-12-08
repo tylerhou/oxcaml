@@ -4,7 +4,7 @@ external ktime_get_ns : unit -> (int64[@unboxed])
 
 external unbox : int64 -> int64_u = "%unbox_int64"
 
-let[@ebpf.program "tracepoint/syscalls/sys_enter_execve"] external_call _ctx =
+let[@ebpf.program "syscall"] external_call _ctx =
   unbox (ktime_get_ns ())
 
 [@@@ebpf.license "GPL"]

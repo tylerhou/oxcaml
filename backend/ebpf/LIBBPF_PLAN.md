@@ -122,7 +122,16 @@ To verify early:
    block (`Pmakeblock_2`, with a `.data` relocation).
 5. Level 1 shows no libbpf errors (done for both tests). `count_exec` still
    has an extra `.data` map from `Pmakeblock_2`.
-6. Level 2 and 3, by hand.
+6. Level 2 and 3, by hand. Level 2 done (2026-12-07): the verifier accepts
+   both tests' clang and OCaml objects (`bpftool prog loadall`, as root).
+   The kernel truncates program names to 15 characters, so ours show as
+   `camlCount_exec_` and `camlExternal_ca`. Level 3 done (2026-12-07): both
+   tests use `SEC("syscall")`; a small libbpf runner (`bpftool prog run`
+   always passes `data_in`, which syscall programs reject) ran each program
+   5 times. `count_exec` gives the same counters (5 and 50) and return value
+   (0) as C, and `external_call` returns a timestamp. The run found that a
+   tagged `int` return gives 1 for 0, so `[@ebpf.program]` functions must now
+   return an unboxed or untagged integer.
 7. Attributes (A) instead of D (done, except the Merlin import):
    `[@ebpf.program "section"]` on a function and `[@@@ebpf.license "..."]`,
    see `OXCAML_CHANGES.md`. Non-program functions stay in `.text` as

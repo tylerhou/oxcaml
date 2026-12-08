@@ -6,8 +6,8 @@
 +.data DATA
 +.rel.data
 +.data.counters DATA
- tracepoint/syscalls/sys_enter_execve TEXT
- .reltracepoint/syscalls/sys_enter_execve
+ syscall TEXT
+ .relsyscall
 -.bss BSS
  license DATA
  == global symbols

@@ -178,8 +178,9 @@ See the `-freestanding` section of `TODO.md`.
 
 ### Decision
 ```ocaml
-let[@ebpf.program "tracepoint/syscalls/sys_enter_execve"] count_exec _ctx =
+let[@ebpf.program "syscall"] count_exec _ctx =
   ...
+  #0L
 
 [@@@ebpf.license "GPL"]
 ```
@@ -202,6 +203,11 @@ unit's license, emitted as libbpf's `license` section.
 ### Semantics
 - `[@ebpf.program]` takes a string literal; otherwise warning 47, and the
   attribute is ignored. Only the eBPF backend reads it.
+- An `[@ebpf.program]` function must return an unboxed or untagged integer
+  (`int64#`, `int32#`, ...); otherwise "An [@ebpf.program] function must
+  return an unboxed or untagged integer." The kernel reads `r0` as a plain
+  integer, so a tagged `int` would be off by the tag (`0` returns `1`) and a
+  boxed value would return a pointer.
 - `[@@@ebpf.license]` must be a top-level structure item with a string
   literal; otherwise "[@@@ebpf.license] takes a string literal, such as
   "GPL"." Only the eBPF backend reads it.

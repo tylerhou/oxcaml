@@ -1,4 +1,4 @@
-	.section tracepoint/syscalls/sys_enter_execve,"ax",@progbits
+	.section syscall,"ax",@progbits
 	.globl	camlExternal_call__external_call_0_1_code
 	.type camlExternal_call__external_call_0_1_code,%function
 camlExternal_call__external_call_0_1_code:

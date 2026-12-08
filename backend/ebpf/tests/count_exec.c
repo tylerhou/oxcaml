@@ -4,7 +4,7 @@
 __u64 exec_count = 0;
 __u64 weighted = 0;
 
-SEC("tracepoint/syscalls/sys_enter_execve")
+SEC("syscall")
 int count_exec(void *ctx)
 {
     __u64 n = exec_count + 1;

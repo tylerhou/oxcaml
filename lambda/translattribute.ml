@@ -488,6 +488,14 @@ let add_ebpf_program_attribute expr loc attributes =
       match parse_regalloc_param_attribute attribute with
       | None -> expr
       | Some _ as ebpf_program ->
+        (match funct.return with
+         | Punboxed_or_untagged_integer _ -> ()
+         | Ptop | Pvalue _ | Punboxed_float _ | Punboxed_vector _
+         | Punboxed_mask | Pvoid | Punboxed_product _ | Pbottom
+         | Psplicevar _ ->
+           Location.raise_errorf ~loc
+             "An [@ebpf.program] function must return an unboxed or \
+              untagged integer.");
         if Option.is_some attr.ebpf_program then
           Location.prerr_warning loc
             (Warnings.Duplicated_attribute "ebpf.program");

@@ -16,10 +16,12 @@ this one have the details.
 1. **Loadable output.** libbpf can now open both tests' objects (with
    `-freestanding`, `[@ebpf.program]` and `[@@@ebpf.license]`). Left:
    - the Merlin import for the attributes and `-freestanding`;
-   - program symbols are mangled, and libbpf uses them as program names;
+   - program symbols are mangled, and libbpf uses them as program names (the
+     kernel truncates them to 15 characters: `camlCount_exec_`);
    - `[@@static]` submodule blocks (`Pmakeblock_2` in `count_exec`) are
      still emitted, giving an extra `.data` map with a relocation;
-   - loading and running needs root (plan steps 6, Levels 2 and 3).
+   - loading and running need root, so are checked by hand (plan step 6,
+     Levels 2 and 3, both done).
 
    See `LIBBPF_PLAN.md`; `tests/*.libbpf.diff.expected` track progress.
 2. **Calls clobber r0-r5** (`destroyed_at_*`, `is_destruction_point`). Values

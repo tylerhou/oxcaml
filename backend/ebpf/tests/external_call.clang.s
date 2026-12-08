@@ -1,6 +1,6 @@
 	.text
 	.file	"external_call.c"
-	.section	"tracepoint/syscalls/sys_enter_execve","ax",@progbits
+	.section	syscall,"ax",@progbits
 	.globl	external_call
 	.p2align	3
 	.type	external_call,@function

@@ -1,7 +1,7 @@
 --- clang
 +++ ocaml
 @@ -2,9 +2,8 @@
- tracepoint/syscalls/sys_enter_execve TEXT
+ syscall TEXT
  license DATA
  == global symbols
 -D LICENSE

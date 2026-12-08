@@ -18,10 +18,10 @@ module Counters = struct
   let weighted = { value = #0L }
 end [@@static]
 
-let[@ebpf.program "tracepoint/syscalls/sys_enter_execve"] count_exec _ctx =
+let[@ebpf.program "syscall"] count_exec _ctx =
   let n = Counters.exec_count.value + #1L in
   Counters.exec_count.value <- n;
   Counters.weighted.value <- Counters.weighted.value + (n * #3L) + #1L;
-  0
+  #0L
 
 [@@@ebpf.license "GPL"]
