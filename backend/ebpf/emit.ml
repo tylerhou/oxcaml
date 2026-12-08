@@ -13,6 +13,26 @@ let reg (r : Reg.t) =
   | Stack _ | Unknown ->
     Misc.fatal_errorf "eBPF emit: %a is not in a register" Printreg.reg r
 
+let operand (f : Linear.fundecl) (r : Reg.t) =
+  match r.loc with
+  | Reg p -> Regs.Phys_reg.name p
+  | Stack loc -> (
+    match
+      Proc.slot_offset loc
+        ~stack_class:(Stack_class.of_machtype r.typ)
+        ~stack_offset:0 ~fun_contains_calls:f.fun_contains_calls
+        ~fun_num_stack_slots:f.fun_num_stack_slots
+    with
+    | Bytes_relative_to_stack_pointer n ->
+      let frame_size =
+        Proc.frame_size ~stack_offset:0 ~contains_calls:f.fun_contains_calls
+          ~num_stack_slots:f.fun_num_stack_slots
+      in
+      Printf.sprintf "*(u64 *)(r10 - %d)" (frame_size - n)
+    | Bytes_relative_to_domainstate_pointer _ ->
+      Misc.fatal_error "eBPF emit: no domain state")
+  | Unknown -> Misc.fatal_errorf "eBPF emit: %a has no location" Printreg.reg r
+
 let symbol_name (s : Cmm.symbol) =
   let visibility : S.visibility =
     match s.sym_global with Global -> Global | Local -> Local
@@ -77,11 +97,14 @@ let emit_shift_imm (i : Linear.instruction) op n =
   if not (String.equal res arg0) then ins "%s = %s" res arg0;
   ins "%s %s= %d" res op n
 
-let emit_instr (i : Linear.instruction) =
+let emit_instr f (i : Linear.instruction) =
   match[@warning "-fragile-match"] i.desc with
   | Lprologue | Lepilogue_open | Lepilogue_close | Lreloadretaddr | Lend -> ()
   | Lreturn -> ins "exit"
-  | Lop Move -> ins "%s = %s" (reg i.res.(0)) (reg i.arg.(0))
+  | Lop (Move | Spill | Reload) -> (
+    match i.res.(0).loc, i.arg.(0).loc with
+    | Stack _, Stack _ -> unsupported "a move between stack slots"
+    | _ -> ins "%s = %s" (operand f i.res.(0)) (operand f i.arg.(0)))
   | Lop (Const_int n) ->
     let fits_in_int32 =
       Nativeint.compare n (Nativeint.of_int32 Int32.min_int) >= 0
@@ -120,11 +143,11 @@ let emit_instr (i : Linear.instruction) =
       lbls
   | _ -> unsupported "this instruction"
 
-let rec emit_all (i : Linear.instruction) =
-  emit_instr i;
+let rec emit_all f (i : Linear.instruction) =
+  emit_instr f i;
   match[@warning "-fragile-match"] i.desc with
   | Lend -> ()
-  | _ -> emit_all i.next
+  | _ -> emit_all f i.next
 
 let fundecl (fundecl : Linear.fundecl) =
   let fun_sym = S.create_global fundecl.fun_name in
@@ -137,7 +160,7 @@ let fundecl (fundecl : Linear.fundecl) =
   D.global fun_sym;
   D.type_symbol ~ty:Function fun_sym;
   D.define_symbol_label ~section:Text fun_sym;
-  emit_all fundecl.fun_body;
+  emit_all fundecl fundecl.fun_body;
   D.size fun_sym
 
 let emit_data_item_actions : Emitaux.emit_data_item_actions =

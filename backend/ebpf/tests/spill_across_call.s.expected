@@ -1,0 +1,129 @@
+	.data
+	.p2align	3
+	.8byte	6912
+	.globl	camlSpill_across_call__Pmakeblock_6
+camlSpill_across_call__Pmakeblock_6:
+.LcamlSpill_across_call__Pmakeblock_6:
+	.8byte	camlSpill_across_call__a_0
+	.8byte	camlSpill_across_call__b_1
+	.8byte	camlSpill_across_call__c_2
+	.8byte	camlSpill_across_call__d_3
+	.8byte	camlSpill_across_call__e_4
+	.8byte	camlSpill_across_call__f_5
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_across_call__f_5
+camlSpill_across_call__f_5:
+.LcamlSpill_across_call__f_5:
+	.8byte	5
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_across_call__e_4
+camlSpill_across_call__e_4:
+.LcamlSpill_across_call__e_4:
+	.8byte	4
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_across_call__d_3
+camlSpill_across_call__d_3:
+.LcamlSpill_across_call__d_3:
+	.8byte	3
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_across_call__c_2
+camlSpill_across_call__c_2:
+.LcamlSpill_across_call__c_2:
+	.8byte	2
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_across_call__b_1
+camlSpill_across_call__b_1:
+.LcamlSpill_across_call__b_1:
+	.8byte	1
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_across_call__a_0
+camlSpill_across_call__a_0:
+.LcamlSpill_across_call__a_0:
+	.8byte	0
+	.text
+	.globl	camlSpill_across_call__$2b_0_2_code
+	.type camlSpill_across_call__$2b_0_2_code,%function
+camlSpill_across_call__$2b_0_2_code:
+	r0 = r1
+	r0 += r2
+	exit
+	.size camlSpill_across_call__$2b_0_2_code,. - camlSpill_across_call__$2b_0_2_code
+	.section syscall,"ax",@progbits
+	.globl	camlSpill_across_call__spill_across_call_1_3_code
+	.type camlSpill_across_call__spill_across_call_1_3_code,%function
+camlSpill_across_call__spill_across_call_1_3_code:
+	r0 = 1
+	r1 = camlSpill_across_call__a_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	r0 += r1
+	*(u64 *)(r10 - 16) = r0
+	r0 = 2
+	r1 = camlSpill_across_call__b_1 ll
+	r1 = *(u64 *)(r1 + 0)
+	r0 += r1
+	*(u64 *)(r10 - 8) = r0
+	r0 = 3
+	r1 = camlSpill_across_call__c_2 ll
+	r1 = *(u64 *)(r1 + 0)
+	r6 = r1
+	r6 += r0
+	r0 = 4
+	r1 = camlSpill_across_call__d_3 ll
+	r1 = *(u64 *)(r1 + 0)
+	r7 = r1
+	r7 += r0
+	r0 = 5
+	r1 = camlSpill_across_call__e_4 ll
+	r1 = *(u64 *)(r1 + 0)
+	r8 = r1
+	r8 += r0
+	r0 = 6
+	r1 = camlSpill_across_call__f_5 ll
+	r1 = *(u64 *)(r1 + 0)
+	r9 = r1
+	r9 += r0
+	r1 = 1
+	call 5
+	r0 = camlSpill_across_call__a_0 ll
+	r1 = *(u64 *)(r10 - 8)
+	*(u64 *)(r0 + 0) = r1
+	r0 = camlSpill_across_call__b_1 ll
+	*(u64 *)(r0 + 0) = r6
+	r0 = camlSpill_across_call__c_2 ll
+	*(u64 *)(r0 + 0) = r7
+	r0 = camlSpill_across_call__d_3 ll
+	*(u64 *)(r0 + 0) = r8
+	r0 = camlSpill_across_call__e_4 ll
+	*(u64 *)(r0 + 0) = r9
+	r0 = camlSpill_across_call__f_5 ll
+	r1 = *(u64 *)(r10 - 16)
+	*(u64 *)(r0 + 0) = r1
+	r0 = 0
+	exit
+	.size camlSpill_across_call__spill_across_call_1_3_code,. - camlSpill_across_call__spill_across_call_1_3_code
+	.section license,"aw",@progbits
+	.ascii	"GPL\0"

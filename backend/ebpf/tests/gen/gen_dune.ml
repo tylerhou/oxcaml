@@ -4,7 +4,9 @@ let tests =
     "wide_const", "";
     "live_across_call", "";
     "branches", "";
-    "comparisons", "" ]
+    "comparisons", "";
+    "spill_across_call", "";
+    "spill_pressure", "" ]
 
 let template =
   {|(rule

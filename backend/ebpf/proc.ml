@@ -85,27 +85,36 @@ let is_destruction_point ~more_destruction_points
   | Prim { op = Probe _; _ } ->
     false
 
-let initial_stack_offset ~num_stack_slots:_ ~contains_calls:_ =
-  Misc.fatal_error "eBPF: Proc.initial_stack_offset is not implemented"
+let initial_stack_offset ~num_stack_slots ~contains_calls:_ =
+  Stack_class.Tbl.total_size_in_bytes num_stack_slots
 
 (* Exceptions are unsupported in eBPF. *)
 let trap_frame_size_in_bytes = 0
 
-let frame_required ~fun_contains_calls:_ ~fun_num_stack_slots:_ = false
+let frame_required ~fun_contains_calls:_ ~fun_num_stack_slots =
+  Stack_class.Tbl.exists fun_num_stack_slots ~f:(fun _ num -> num > 0)
 
-let frame_size ~stack_offset:_ ~contains_calls:_ ~num_stack_slots:_ = 0
+let frame_size ~stack_offset ~contains_calls ~num_stack_slots =
+  stack_offset + initial_stack_offset ~num_stack_slots ~contains_calls
 
 type slot_offset =
   | Bytes_relative_to_stack_pointer of int
   | Bytes_relative_to_domainstate_pointer of int
 [@@ocaml.warning "-37"]
 
-let slot_offset _ ~stack_class:_ ~stack_offset:_ ~fun_contains_calls:_
-    ~fun_num_stack_slots:_ =
-  Misc.fatal_error "eBPF: Proc.slot_offset is not implemented"
+let slot_offset (loc : Reg.stack_location) ~stack_class ~stack_offset
+    ~fun_contains_calls:_ ~fun_num_stack_slots =
+  match loc with
+  | Local n ->
+    Bytes_relative_to_stack_pointer
+      (stack_offset
+      + Stack_class.Tbl.offset_in_bytes fun_num_stack_slots ~stack_class ~slot:n
+      )
+  | Incoming _ | Outgoing _ | Domainstate _ ->
+    Misc.fatal_error "eBPF: only local stack slots are supported"
 
-let prologue_required ~fun_contains_calls ~fun_num_stack_slots:_ =
-  fun_contains_calls
+let prologue_required ~fun_contains_calls ~fun_num_stack_slots =
+  fun_contains_calls || frame_required ~fun_contains_calls ~fun_num_stack_slots
 
 let stack_ptr_dwarf_register_number = 0
 

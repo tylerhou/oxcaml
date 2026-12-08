@@ -1,0 +1,237 @@
+	.data
+	.p2align	3
+	.8byte	13056
+	.globl	camlSpill_pressure__Pmakeblock_12
+camlSpill_pressure__Pmakeblock_12:
+.LcamlSpill_pressure__Pmakeblock_12:
+	.8byte	camlSpill_pressure__a_0
+	.8byte	camlSpill_pressure__b_1
+	.8byte	camlSpill_pressure__c_2
+	.8byte	camlSpill_pressure__d_3
+	.8byte	camlSpill_pressure__e_4
+	.8byte	camlSpill_pressure__f_5
+	.8byte	camlSpill_pressure__g_6
+	.8byte	camlSpill_pressure__h_7
+	.8byte	camlSpill_pressure__i_8
+	.8byte	camlSpill_pressure__j_9
+	.8byte	camlSpill_pressure__k_10
+	.8byte	camlSpill_pressure__l_11
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_pressure__l_11
+camlSpill_pressure__l_11:
+.LcamlSpill_pressure__l_11:
+	.8byte	11
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_pressure__k_10
+camlSpill_pressure__k_10:
+.LcamlSpill_pressure__k_10:
+	.8byte	10
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_pressure__j_9
+camlSpill_pressure__j_9:
+.LcamlSpill_pressure__j_9:
+	.8byte	9
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_pressure__i_8
+camlSpill_pressure__i_8:
+.LcamlSpill_pressure__i_8:
+	.8byte	8
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_pressure__h_7
+camlSpill_pressure__h_7:
+.LcamlSpill_pressure__h_7:
+	.8byte	7
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_pressure__g_6
+camlSpill_pressure__g_6:
+.LcamlSpill_pressure__g_6:
+	.8byte	6
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_pressure__f_5
+camlSpill_pressure__f_5:
+.LcamlSpill_pressure__f_5:
+	.8byte	5
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_pressure__e_4
+camlSpill_pressure__e_4:
+.LcamlSpill_pressure__e_4:
+	.8byte	4
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_pressure__d_3
+camlSpill_pressure__d_3:
+.LcamlSpill_pressure__d_3:
+	.8byte	3
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_pressure__c_2
+camlSpill_pressure__c_2:
+.LcamlSpill_pressure__c_2:
+	.8byte	2
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_pressure__b_1
+camlSpill_pressure__b_1:
+.LcamlSpill_pressure__b_1:
+	.8byte	1
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlSpill_pressure__a_0
+camlSpill_pressure__a_0:
+.LcamlSpill_pressure__a_0:
+	.8byte	0
+	.text
+	.globl	camlSpill_pressure__$2b_0_2_code
+	.type camlSpill_pressure__$2b_0_2_code,%function
+camlSpill_pressure__$2b_0_2_code:
+	r0 = r1
+	r0 += r2
+	exit
+	.size camlSpill_pressure__$2b_0_2_code,. - camlSpill_pressure__$2b_0_2_code
+	.section syscall,"ax",@progbits
+	.globl	camlSpill_pressure__spill_pressure_1_3_code
+	.type camlSpill_pressure__spill_pressure_1_3_code,%function
+camlSpill_pressure__spill_pressure_1_3_code:
+	r0 = 1
+	r1 = camlSpill_pressure__a_0 ll
+	r2 = *(u64 *)(r1 + 0)
+	r0 += r2
+	*(u64 *)(r10 - 128) = r0
+	r0 = 3
+	r2 = camlSpill_pressure__c_2 ll
+	*(u64 *)(r10 - 120) = r2
+	r2 = *(u64 *)(r2 + 0)
+	r0 += r2
+	*(u64 *)(r10 - 112) = r0
+	r0 = 4
+	r2 = camlSpill_pressure__d_3 ll
+	*(u64 *)(r10 - 104) = r2
+	r2 = *(u64 *)(r2 + 0)
+	r0 += r2
+	*(u64 *)(r10 - 96) = r0
+	r0 = 5
+	r2 = camlSpill_pressure__e_4 ll
+	*(u64 *)(r10 - 8) = r2
+	r2 = *(u64 *)(r2 + 0)
+	r0 += r2
+	*(u64 *)(r10 - 88) = r0
+	r0 = 6
+	r2 = camlSpill_pressure__f_5 ll
+	r3 = *(u64 *)(r2 + 0)
+	r0 += r3
+	*(u64 *)(r10 - 80) = r0
+	r0 = 7
+	r3 = camlSpill_pressure__g_6 ll
+	r4 = *(u64 *)(r3 + 0)
+	r0 += r4
+	*(u64 *)(r10 - 72) = r0
+	r0 = 8
+	r4 = camlSpill_pressure__h_7 ll
+	r5 = *(u64 *)(r4 + 0)
+	r0 += r5
+	*(u64 *)(r10 - 64) = r0
+	r0 = 9
+	r5 = camlSpill_pressure__i_8 ll
+	r6 = *(u64 *)(r5 + 0)
+	r0 += r6
+	*(u64 *)(r10 - 56) = r0
+	r0 = 10
+	r6 = camlSpill_pressure__j_9 ll
+	r7 = *(u64 *)(r6 + 0)
+	r0 += r7
+	*(u64 *)(r10 - 48) = r0
+	r0 = 11
+	r7 = camlSpill_pressure__k_10 ll
+	r8 = *(u64 *)(r7 + 0)
+	r0 += r8
+	*(u64 *)(r10 - 40) = r0
+	r0 = 12
+	*(u64 *)(r10 - 32) = r0
+	r8 = camlSpill_pressure__l_11 ll
+	r0 = *(u64 *)(r8 + 0)
+	r9 = *(u64 *)(r10 - 32)
+	r0 += r9
+	*(u64 *)(r10 - 32) = r0
+	*(u64 *)(r10 - 24) = r1
+	r0 = 2
+	*(u64 *)(r10 - 16) = r0
+	r0 = camlSpill_pressure__b_1 ll
+	r1 = *(u64 *)(r0 + 0)
+	r9 = *(u64 *)(r10 - 16)
+	r1 += r9
+	r9 = *(u64 *)(r10 - 24)
+	*(u64 *)(r9 + 0) = r1
+	r1 = *(u64 *)(r10 - 112)
+	*(u64 *)(r0 + 0) = r1
+	r0 = *(u64 *)(r10 - 120)
+	r1 = *(u64 *)(r10 - 96)
+	*(u64 *)(r0 + 0) = r1
+	r0 = *(u64 *)(r10 - 104)
+	r1 = *(u64 *)(r10 - 88)
+	*(u64 *)(r0 + 0) = r1
+	r0 = *(u64 *)(r10 - 8)
+	r1 = *(u64 *)(r10 - 80)
+	*(u64 *)(r0 + 0) = r1
+	r0 = *(u64 *)(r10 - 72)
+	*(u64 *)(r2 + 0) = r0
+	r0 = *(u64 *)(r10 - 64)
+	*(u64 *)(r3 + 0) = r0
+	r0 = *(u64 *)(r10 - 56)
+	*(u64 *)(r4 + 0) = r0
+	r0 = *(u64 *)(r10 - 48)
+	*(u64 *)(r5 + 0) = r0
+	r0 = *(u64 *)(r10 - 40)
+	*(u64 *)(r6 + 0) = r0
+	r0 = *(u64 *)(r10 - 32)
+	*(u64 *)(r7 + 0) = r0
+	r0 = *(u64 *)(r10 - 128)
+	*(u64 *)(r8 + 0) = r0
+	r0 = 0
+	exit
+	.size camlSpill_pressure__spill_pressure_1_3_code,. - camlSpill_pressure__spill_pressure_1_3_code
+	.section license,"aw",@progbits
+	.ascii	"GPL\0"

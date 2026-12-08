@@ -26,31 +26,26 @@ this one have the details.
 
    See `LIBBPF_PLAN.md`; `tests/*.libbpf.diff.expected` and
    `tests/*.run.diff.expected` track progress.
-2. **Stack frames and spills** (`frame_required`, `frame_size`,
-   `slot_offset`, `initial_stack_offset`, `prologue_required`). Functions
-   with more than about 9 live values break (easy to hit: Cmm evaluates
-   operands right to left, so `let x = x + f () in let x = x + g () in ...`
-   computes every term before summing; `comparisons.ml` puts the
-   accumulator on the right to avoid it), and helpers such as map lookups
-   take pointers to keys on the stack.
-3. **Maps** (BTF map definitions in a `.maps` section, pointer arguments to
-   helpers). Maps are how programs share data with user space and keep state
+2. **Maps** (BTF map definitions in a `.maps` section, pointer arguments to
+   helpers, which take pointers to keys and values on the stack: needs the
+   address of a stack slot, `r1 = r10; r1 += -n`, for a value that is not a
+   spill). Maps are how programs share data with user space and keep state
    per key, beyond `[@@static]` globals.
-4. **The rest of the integer instructions**: `-`, `&`, `|`, `^`, shifts,
+3. **The rest of the integer instructions**: `-`, `&`, `|`, `^`, shifts,
    division and modulo; two-address constraints in selection (the emit
    workaround is only correct for commutative operations); 32-bit
    immediates; the 16-bit offset range check.
-5. **Smaller loads and stores** (`u8`/`u16`/`u32`, sign extension). The
+4. **Smaller loads and stores** (`u8`/`u16`/`u32`, sign extension). The
    program context and packet data are mostly 32-bit or smaller fields.
-6. **`operation_supported` and `expression_supported`**, so unsupported OCaml
+5. **`operation_supported` and `expression_supported`**, so unsupported OCaml
    features (floats, allocation, atomics, ...) give a clear error during
    selection instead of a "not implemented" crash or a failure in emit.
-7. **OCaml-to-OCaml calls** (BPF-to-BPF: `loc_arguments`,
+6. **OCaml-to-OCaml calls** (BPF-to-BPF: `loc_arguments`,
    `loc_results_call`, `call` to a local function). Flambda's `-O3`
    inlining covers many cases until then.
-8. **32-bit helper results** (zero- and sign-extension), e.g.
+7. **32-bit helper results** (zero- and sign-extension), e.g.
    `bpf_get_prandom_u32`.
-9. **Proper target description** (a `BPF` architecture in `Target_system`,
+8. **Proper target description** (a `BPF` architecture in `Target_system`,
     `Config.architecture = "ebpf"`), for the arm64-flavored directives,
     symbol encoding and section flags. Not urgent while `llvm-mc` accepts the
     output.
@@ -64,18 +59,19 @@ counters).
 
 ### Minimal implementations that are wrong in general
 - Calls destroy r0-r5 (`destroyed_at_terminator`), leaving only r6-r9 for
-  values live across a call. A fifth such value needs a spill, which needs
-  stack frames (below).
+  values live across a call; the rest are spilled.
 - `destroyed_at_basic` returns `[||]`; correct while no basic instruction
   clobbers a register (no allocation, polling or division).
-- `frame_required` is `false` and `frame_size` is `0`. Any function that
-  spills gets no stack frame; spill slots would overlap or be missing.
-  The frame is addressed from r10 (read-only frame pointer) and is limited to
-  512 bytes by the verifier.
-- `prologue_required` is `fun_contains_calls`. `Cfg_prologue` also requires a
-  prologue for instructions that use stack slots, so a function that spills
-  but makes no calls will fail validation. Should be
-  `fun_contains_calls || frame_required ...`.
+- The frame is only spill slots (`frame_size` is their total size; no
+  return address, since BPF calls save it themselves). eBPF has no stack
+  pointer to adjust: r10 is a read-only pointer to the top of a fixed
+  512-byte stack, so the prologue and epilogue emit nothing. Slot offsets
+  keep the shared meaning (bytes above a stack pointer at the bottom of the
+  frame); emit addresses slot offset `n` as `r10 - (frame_size - n)`.
+  The 512-byte limit is not checked: it applies to the combined stack of a
+  BPF-to-BPF call chain (less with tail calls), which needs the whole
+  call graph, and the verifier reports it at load time.
+  `Ladjust_stack_offset` (dynamic stack offset) is unsupported.
 - `precolored_regs` includes r10. r10 is not allocatable
   (`Regs.available_registers` excludes it), and IRC indexes
   `ok_colors.(Regs.index_in_class reg)` (`regalloc_irc.ml`), which is out of
@@ -99,7 +95,6 @@ counters).
 
 ### Still stubs (fail with "not implemented")
 - `loc_arguments`, `loc_results_call` (any non-inlined OCaml call).
-- `initial_stack_offset`, `slot_offset` (any spill).
 - `destroyed_at_raise` (exceptions).
 - `has_three_operand_float_ops` (floats; should be `false`).
 - `operation_supported`, `expression_supported`. These must say which Cmm
@@ -163,7 +158,9 @@ counters).
   `pseudoregs_for_operation` or a scratch register.
 - `Const_int` is always printed as `rD = n`. Constants outside 32 bits need
   the `rD = n ll` (64-bit load) form.
-- Stack slots, prologue and epilogue are not handled (see `frame_size`).
+- Only moves, spills and reloads use stack slots
+  (`regalloc_stack_operands.ml` allows no other stack operands); a move
+  between two stack slots is unsupported.
 - `end_assembly` emits nothing: no frame tables or other runtime data.
 - Function names are OCaml-mangled (`camlCount_exec__count_exec_2_5_code`).
   There is no way to name the entry point or put it in a program section
@@ -197,9 +194,11 @@ counters).
   grows the stack and hits the verifier's 8-frame limit. BPF tail calls go
   through a program-array map.
 - Floats, vectors, atomics: not supported.
-- Stack checks: configure enables them for every arch other than amd64 and
-  arm64, so `Cfg_stack_checks` inserts `Lstackcheck` in functions with calls,
-  which emit must ignore.
+- Stack checks are off (`Config.no_stack_checks`), so `Cfg_stack_checks`
+  only inserts `Lstackcheck` in frames of at least
+  `Domainstate.stack_guard_stride` (4096) bytes. Emit does not support it,
+  so such a frame fails with "this instruction is unsupported" instead of a
+  frame-size error; the verifier would reject it anyway (over 512 bytes).
 - Module initialization code (`caml..._entry`) is emitted but has no meaning
   in an eBPF program.
 
@@ -256,7 +255,9 @@ counters).
   `boot_ocamlopt.exe` for eBPF as needed. It is not part of `make test`.
 - Tests: `count_exec` (static counters), `external_call` (one helper call),
   `wide_const` (64-bit constants need `ll`), `live_across_call` (values live
-  across a helper call must be in r6-r9), `branches` (every branch form
+  across a helper call must be in r6-r9), `spill_across_call` (6 values
+  live across a helper call: 4 in r6-r9, 2 spilled), `spill_pressure` (12
+  values live at once, no call), `branches` (every branch form
   reachable from OCaml: each `if` or `match` arm adds its own bit to one of
   three result words, so the run diff compares clang's and our branch
   outcomes). `Itruetest`/`Ifalsetest` are not covered: a `bool` test

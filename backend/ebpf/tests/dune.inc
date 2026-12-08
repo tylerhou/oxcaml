@@ -1023,3 +1023,345 @@
       comparisons.clang.run
       comparisons.run)))
    (diff comparisons.run.diff.expected comparisons.run.diff))))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (targets spill_across_call.s)
+ (deps spill_across_call.ml)
+ (action
+  (run
+   %{dep:../../../boot_ocamlopt.exe}
+   -nostdlib
+   -nopervasives
+   -O3
+   -freestanding
+   -S
+   -c
+   %{deps})))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (diff spill_across_call.s.expected spill_across_call.s)))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-stdout-to
+    spill_across_call.clang.body
+    (run sh %{dep:body.sh} %{dep:spill_across_call.clang.s} spill_across_call))
+   (with-stdout-to
+    spill_across_call.body
+    (run
+     sh
+     %{dep:body.sh}
+     %{dep:spill_across_call.s}
+     "camlSpill_across_call__spill_across_call_[0-9_]+_code"))
+   (with-stdout-to
+    spill_across_call.body.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      spill_across_call.clang.body
+      spill_across_call.body)))
+   (diff spill_across_call.body.diff.expected spill_across_call.body.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-outputs-to
+    spill_across_call.llvm-mc
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      llvm-mc
+      -triple
+      bpfel
+      -filetype=obj
+      %{dep:spill_across_call.s}
+      -o
+      spill_across_call.o)))
+   (diff spill_across_call.llvm-mc.expected spill_across_call.llvm-mc))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:llvm-objdump}
+   %{bin-available:llvm-readelf}
+   %{bin-available:llvm-nm}
+   %{bin-available:bpftool}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:spill_across_call.clang.s}
+    -o
+    spill_across_call.clang.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:spill_across_call.s}
+    -o
+    spill_across_call.ml.o)
+   (with-stdout-to
+    spill_across_call.clang.libbpf
+    (run sh %{dep:libbpf.sh} spill_across_call.clang.o))
+   (with-stdout-to
+    spill_across_call.libbpf
+    (run sh %{dep:libbpf.sh} spill_across_call.ml.o))
+   (with-stdout-to
+    spill_across_call.libbpf.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      spill_across_call.clang.libbpf
+      spill_across_call.libbpf)))
+   (diff spill_across_call.libbpf.diff.expected spill_across_call.libbpf.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:oxcaml-ebpf-run}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:spill_across_call.clang.s}
+    -o
+    spill_across_call.clang.run.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:spill_across_call.s}
+    -o
+    spill_across_call.ml.run.o)
+   (with-stdout-to
+    spill_across_call.clang.run
+    (run oxcaml-ebpf-run spill_across_call.clang.run.o 5))
+   (with-stdout-to
+    spill_across_call.run
+    (run oxcaml-ebpf-run spill_across_call.ml.run.o 5))
+   (with-stdout-to
+    spill_across_call.run.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      spill_across_call.clang.run
+      spill_across_call.run)))
+   (diff spill_across_call.run.diff.expected spill_across_call.run.diff))))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (targets spill_pressure.s)
+ (deps spill_pressure.ml)
+ (action
+  (run
+   %{dep:../../../boot_ocamlopt.exe}
+   -nostdlib
+   -nopervasives
+   -O3
+   -freestanding
+   -S
+   -c
+   %{deps})))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (diff spill_pressure.s.expected spill_pressure.s)))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-stdout-to
+    spill_pressure.clang.body
+    (run sh %{dep:body.sh} %{dep:spill_pressure.clang.s} spill_pressure))
+   (with-stdout-to
+    spill_pressure.body
+    (run
+     sh
+     %{dep:body.sh}
+     %{dep:spill_pressure.s}
+     "camlSpill_pressure__spill_pressure_[0-9_]+_code"))
+   (with-stdout-to
+    spill_pressure.body.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      spill_pressure.clang.body
+      spill_pressure.body)))
+   (diff spill_pressure.body.diff.expected spill_pressure.body.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-outputs-to
+    spill_pressure.llvm-mc
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      llvm-mc
+      -triple
+      bpfel
+      -filetype=obj
+      %{dep:spill_pressure.s}
+      -o
+      spill_pressure.o)))
+   (diff spill_pressure.llvm-mc.expected spill_pressure.llvm-mc))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:llvm-objdump}
+   %{bin-available:llvm-readelf}
+   %{bin-available:llvm-nm}
+   %{bin-available:bpftool}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:spill_pressure.clang.s}
+    -o
+    spill_pressure.clang.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:spill_pressure.s}
+    -o
+    spill_pressure.ml.o)
+   (with-stdout-to
+    spill_pressure.clang.libbpf
+    (run sh %{dep:libbpf.sh} spill_pressure.clang.o))
+   (with-stdout-to
+    spill_pressure.libbpf
+    (run sh %{dep:libbpf.sh} spill_pressure.ml.o))
+   (with-stdout-to
+    spill_pressure.libbpf.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      spill_pressure.clang.libbpf
+      spill_pressure.libbpf)))
+   (diff spill_pressure.libbpf.diff.expected spill_pressure.libbpf.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:oxcaml-ebpf-run}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:spill_pressure.clang.s}
+    -o
+    spill_pressure.clang.run.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:spill_pressure.s}
+    -o
+    spill_pressure.ml.run.o)
+   (with-stdout-to
+    spill_pressure.clang.run
+    (run oxcaml-ebpf-run spill_pressure.clang.run.o 5))
+   (with-stdout-to
+    spill_pressure.run
+    (run oxcaml-ebpf-run spill_pressure.ml.run.o 5))
+   (with-stdout-to
+    spill_pressure.run.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      spill_pressure.clang.run
+      spill_pressure.run)))
+   (diff spill_pressure.run.diff.expected spill_pressure.run.diff))))

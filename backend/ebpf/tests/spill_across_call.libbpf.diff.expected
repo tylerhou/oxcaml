@@ -1,0 +1,39 @@
+--- clang
++++ ocaml
+@@ -1,21 +1,24 @@
+ == sections
++.text TEXT
++.data DATA
++.rel.data
++.data.counters DATA
+ syscall TEXT
+ .relsyscall
+-.bss BSS
+-.data DATA
+ license DATA
+ == global symbols
+-D LICENSE
+-B a
+-D b
+-D c
+-D d
+-D e
+-D f
+-T spill_across_call
++T camlSpill_across_call__$2b_0_2_code
++D camlSpill_across_call__Pmakeblock_6
++D camlSpill_across_call__a_0
++D camlSpill_across_call__b_1
++D camlSpill_across_call__c_2
++D camlSpill_across_call__d_3
++D camlSpill_across_call__e_4
++D camlSpill_across_call__f_5
++T camlSpill_across_call__spill_across_call_1_3_code
+ == license
+ GPL
+ == libbpf
+-map bss
+ map data
+-program spill_across_call
++map data_counters
++program camlSpill_across_call__spill_across_call_1_3_code

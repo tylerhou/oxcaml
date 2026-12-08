@@ -1,0 +1,51 @@
+--- clang
++++ ocaml
+@@ -1,27 +1,30 @@
+ == sections
++.text TEXT
++.data DATA
++.rel.data
++.data.counters DATA
+ syscall TEXT
+ .relsyscall
+-.bss BSS
+-.data DATA
+ license DATA
+ == global symbols
+-D LICENSE
+-B a
+-D b
+-D c
+-D d
+-D e
+-D f
+-D g
+-D h
+-D i
+-D j
+-D k
+-D l
+-T spill_pressure
++T camlSpill_pressure__$2b_0_2_code
++D camlSpill_pressure__Pmakeblock_12
++D camlSpill_pressure__a_0
++D camlSpill_pressure__b_1
++D camlSpill_pressure__c_2
++D camlSpill_pressure__d_3
++D camlSpill_pressure__e_4
++D camlSpill_pressure__f_5
++D camlSpill_pressure__g_6
++D camlSpill_pressure__h_7
++D camlSpill_pressure__i_8
++D camlSpill_pressure__j_9
++D camlSpill_pressure__k_10
++D camlSpill_pressure__l_11
++T camlSpill_pressure__spill_pressure_1_3_code
+ == license
+ GPL
+ == libbpf
+-map bss
+ map data
+-program spill_pressure
++map data_counters
++program camlSpill_pressure__spill_pressure_1_3_code
