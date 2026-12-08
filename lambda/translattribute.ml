@@ -496,6 +496,12 @@ let add_ebpf_program_attribute expr loc attributes =
            Location.raise_errorf ~loc
              "An [@ebpf.program] function must return an unboxed or \
               untagged integer.");
+        (match funct.params with
+         | [_] -> ()
+         | [] | _ :: _ :: _ ->
+           Location.raise_errorf ~loc
+             "An [@ebpf.program] function must take exactly one argument, \
+              its context.");
         if Option.is_some attr.ebpf_program then
           Location.prerr_warning loc
             (Warnings.Duplicated_attribute "ebpf.program");

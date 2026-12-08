@@ -14,29 +14,36 @@ let loc_arguments _ =
 let loc_results_call _ =
   Misc.fatal_error "eBPF: Proc.loc_results_call is not implemented"
 
+let nth_register what (regs : Regs.Phys_reg.t array) i =
+  if i < Array.length regs
+  then regs.(i)
+  else
+    Misc.fatal_errorf "eBPF: more than %d %s are unsupported"
+      (Array.length regs) what
+
 let argument_registers : Regs.Phys_reg.t array = [| R1; R2; R3; R4; R5 |]
 
+let argument_register = nth_register "arguments" argument_registers
+
 let loc_parameters arg =
-  Array.mapi (fun i typ -> phys_reg typ argument_registers.(i)) arg
+  Array.mapi (fun i typ -> phys_reg typ (argument_register i)) arg
 
 let result_registers : Regs.Phys_reg.t array = [| R0 |]
 
+let result_register = nth_register "results" result_registers
+
 let loc_results_return res =
-  Array.mapi (fun i typ -> phys_reg typ result_registers.(i)) res
+  Array.mapi (fun i typ -> phys_reg typ (result_register i)) res
 
 let has_three_operand_float_ops () =
   Misc.fatal_error "eBPF: Proc.has_three_operand_float_ops is not implemented"
 
 let loc_external_arguments (args : Cmm.exttype list) =
-  ( Array.of_list
-      (List.mapi
-         (fun i _ -> [| phys_reg Cmm.Int argument_registers.(i) |])
-         args),
-    0,
-    Cmm.Align_16 )
+  let arg i _ = [| phys_reg Cmm.Int (argument_register i) |] in
+  Array.of_list (List.mapi arg args), 0, Cmm.Align_16
 
 let loc_external_results res =
-  Array.mapi (fun i typ -> phys_reg typ result_registers.(i)) res
+  Array.mapi (fun i typ -> phys_reg typ (result_register i)) res
 
 let loc_exn_bucket = Reg.dummy
 

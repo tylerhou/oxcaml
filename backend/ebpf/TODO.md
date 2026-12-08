@@ -87,12 +87,14 @@ counters).
   an integer; floats and vectors should be rejected.
 - `phys_reg` ignores the machine type, so a float or vector would silently get
   an integer register.
-- `loc_parameters`, `loc_external_arguments` assign r1, r2, ... and crash with
-  an array index error beyond 5 arguments. Should report "at most 5
-  arguments". Dummy external arguments get a register instead of `[||]`.
-  Only integer external arguments are possible in eBPF.
-- `loc_results_return`, `loc_external_results` use r0 and crash with an index
-  error for more than one result.
+- `loc_parameters`, `loc_external_arguments` assign r1-r5, and more than 5
+  arguments (or more than one result) is a `Misc.fatal_error` without a
+  source location. BPF has no stack arguments, and clang also rejects such
+  calls ("too many arguments"), but with a proper error. Report it as a
+  located error once OCaml-to-OCaml calls are supported (`[@ebpf.program]`
+  functions already must take exactly one argument). Dummy external
+  arguments get a register instead of `[||]`. Only integer external
+  arguments are possible in eBPF.
 - `assemble_file` returns `0` without assembling, so no object file is
   produced. It should run a BPF assembler (`llvm-mc -triple bpfel
   -filetype=obj`, or `clang -target bpf -c`), which needs `configure` support
