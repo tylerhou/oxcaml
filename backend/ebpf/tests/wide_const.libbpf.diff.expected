@@ -1,0 +1,28 @@
+--- clang
++++ ocaml
+@@ -1,15 +1,18 @@
+ == sections
++.data DATA
++.rel.data
++.data.constants DATA
+ syscall TEXT
+ .relsyscall
+-.bss BSS
+ license DATA
+ == global symbols
+-D LICENSE
+-B narrow
+-B wide
+-T wide_const
++D camlWide_const__Pmakeblock_2
++D camlWide_const__narrow_1
++D camlWide_const__wide_0
++T camlWide_const__wide_const_0_1_code
+ == license
+ GPL
+ == libbpf
+-map bss
+-program wide_const
++map data
++map data_constants
++program camlWide_const__wide_const_0_1_code

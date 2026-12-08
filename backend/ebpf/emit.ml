@@ -36,7 +36,14 @@ let emit_instr (i : Linear.instruction) =
   | Lprologue | Lepilogue_open | Lepilogue_close | Lreloadretaddr | Lend -> ()
   | Lreturn -> ins "exit"
   | Lop Move -> ins "%s = %s" (reg i.res.(0)) (reg i.arg.(0))
-  | Lop (Const_int n) -> ins "%s = %nd" (reg i.res.(0)) n
+  | Lop (Const_int n) ->
+    let fits_in_int32 =
+      Nativeint.compare n (Nativeint.of_int32 Int32.min_int) >= 0
+      && Nativeint.compare n (Nativeint.of_int32 Int32.max_int) <= 0
+    in
+    if fits_in_int32
+    then ins "%s = %nd" (reg i.res.(0)) n
+    else ins "%s = %nd ll" (reg i.res.(0)) n
   | Lop (Const_symbol s) -> ins "%s = %s ll" (reg i.res.(0)) (symbol_name s)
   | Lop (Load { memory_chunk = Word_int | Word_val; addressing_mode; _ }) ->
     ins "%s = %s" (reg i.res.(0)) (mem addressing_mode (reg i.arg.(0)))

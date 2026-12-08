@@ -339,3 +339,174 @@
       external_call.clang.run
       external_call.run)))
    (diff external_call.run.diff.expected external_call.run.diff))))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (targets wide_const.s)
+ (deps wide_const.ml)
+ (action
+  (run
+   %{dep:../../../boot_ocamlopt.exe}
+   -nostdlib
+   -nopervasives
+   -O3
+   -freestanding
+   -S
+   -c
+   %{deps})))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (diff wide_const.s.expected wide_const.s)))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-stdout-to
+    wide_const.clang.body
+    (run sh %{dep:body.sh} %{dep:wide_const.clang.s} wide_const))
+   (with-stdout-to
+    wide_const.body
+    (run
+     sh
+     %{dep:body.sh}
+     %{dep:wide_const.s}
+     "camlWide_const__wide_const_[0-9_]+_code"))
+   (with-stdout-to
+    wide_const.body.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      wide_const.clang.body
+      wide_const.body)))
+   (diff wide_const.body.diff.expected wide_const.body.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-outputs-to
+    wide_const.llvm-mc
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      llvm-mc
+      -triple
+      bpfel
+      -filetype=obj
+      %{dep:wide_const.s}
+      -o
+      wide_const.o)))
+   (diff wide_const.llvm-mc.expected wide_const.llvm-mc))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:llvm-objdump}
+   %{bin-available:llvm-readelf}
+   %{bin-available:llvm-nm}
+   %{bin-available:bpftool}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:wide_const.clang.s}
+    -o
+    wide_const.clang.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:wide_const.s}
+    -o
+    wide_const.ml.o)
+   (with-stdout-to
+    wide_const.clang.libbpf
+    (run sh %{dep:libbpf.sh} wide_const.clang.o))
+   (with-stdout-to
+    wide_const.libbpf
+    (run sh %{dep:libbpf.sh} wide_const.ml.o))
+   (with-stdout-to
+    wide_const.libbpf.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      wide_const.clang.libbpf
+      wide_const.libbpf)))
+   (diff wide_const.libbpf.diff.expected wide_const.libbpf.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:oxcaml-ebpf-run}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:wide_const.clang.s}
+    -o
+    wide_const.clang.run.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:wide_const.s}
+    -o
+    wide_const.ml.run.o)
+   (with-stdout-to
+    wide_const.clang.run
+    (run oxcaml-ebpf-run wide_const.clang.run.o 5))
+   (with-stdout-to
+    wide_const.run
+    (run oxcaml-ebpf-run wide_const.ml.run.o 5))
+   (with-stdout-to
+    wide_const.run.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      wide_const.clang.run
+      wide_const.run)))
+   (diff wide_const.run.diff.expected wide_const.run.diff))))
