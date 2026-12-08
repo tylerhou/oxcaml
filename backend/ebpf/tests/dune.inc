@@ -681,3 +681,174 @@
       live_across_call.clang.run
       live_across_call.run)))
    (diff live_across_call.run.diff.expected live_across_call.run.diff))))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (targets branches.s)
+ (deps branches.ml)
+ (action
+  (run
+   %{dep:../../../boot_ocamlopt.exe}
+   -nostdlib
+   -nopervasives
+   -O3
+   -freestanding
+   -S
+   -c
+   %{deps})))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (diff branches.s.expected branches.s)))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-stdout-to
+    branches.clang.body
+    (run sh %{dep:body.sh} %{dep:branches.clang.s} branches))
+   (with-stdout-to
+    branches.body
+    (run
+     sh
+     %{dep:body.sh}
+     %{dep:branches.s}
+     "camlBranches__branches_[0-9_]+_code"))
+   (with-stdout-to
+    branches.body.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      branches.clang.body
+      branches.body)))
+   (diff branches.body.diff.expected branches.body.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-outputs-to
+    branches.llvm-mc
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      llvm-mc
+      -triple
+      bpfel
+      -filetype=obj
+      %{dep:branches.s}
+      -o
+      branches.o)))
+   (diff branches.llvm-mc.expected branches.llvm-mc))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:llvm-objdump}
+   %{bin-available:llvm-readelf}
+   %{bin-available:llvm-nm}
+   %{bin-available:bpftool}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:branches.clang.s}
+    -o
+    branches.clang.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:branches.s}
+    -o
+    branches.ml.o)
+   (with-stdout-to
+    branches.clang.libbpf
+    (run sh %{dep:libbpf.sh} branches.clang.o))
+   (with-stdout-to
+    branches.libbpf
+    (run sh %{dep:libbpf.sh} branches.ml.o))
+   (with-stdout-to
+    branches.libbpf.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      branches.clang.libbpf
+      branches.libbpf)))
+   (diff branches.libbpf.diff.expected branches.libbpf.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:oxcaml-ebpf-run}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:branches.clang.s}
+    -o
+    branches.clang.run.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:branches.s}
+    -o
+    branches.ml.run.o)
+   (with-stdout-to
+    branches.clang.run
+    (run oxcaml-ebpf-run branches.clang.run.o 5))
+   (with-stdout-to
+    branches.run
+    (run oxcaml-ebpf-run branches.ml.run.o 5))
+   (with-stdout-to
+    branches.run.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      branches.clang.run
+      branches.run)))
+   (diff branches.run.diff.expected branches.run.diff))))

@@ -31,6 +31,37 @@ let emit_binop (i : Linear.instruction) op =
     ins "%s = %s" res arg0;
     ins "%s %s= %s" res op arg1)
 
+let label lbl = L.encode (L.create_int Text (Label.to_int lbl))
+
+let comparison : Operation.integer_comparison -> string = function
+  | Ceq -> "=="
+  | Cne -> "!="
+  | Clt -> "s<"
+  | Cgt -> "s>"
+  | Cle -> "s<="
+  | Cge -> "s>="
+  | Cult -> "<"
+  | Cugt -> ">"
+  | Cule -> "<="
+  | Cuge -> ">="
+
+let emit_condbranch (i : Linear.instruction) (test : Operation.test) lbl =
+  let arg0 = reg i.arg.(0) in
+  match test with
+  | Itruetest -> ins "if %s != 0 goto %s" arg0 (label lbl)
+  | Ifalsetest -> ins "if %s == 0 goto %s" arg0 (label lbl)
+  | Iinttest cmp ->
+    ins "if %s %s %s goto %s" arg0 (comparison cmp) (reg i.arg.(1)) (label lbl)
+  | Iinttest_imm (cmp, n) ->
+    ins "if %s %s %d goto %s" arg0 (comparison cmp) n (label lbl)
+  | Ioddtest -> ins "if %s & 1 goto %s" arg0 (label lbl)
+  | Ieventest ->
+    let skip = L.create Text in
+    ins "if %s & 1 goto %s" arg0 (L.encode skip);
+    ins "goto %s" (label lbl);
+    D.define_label skip
+  | Ifloattest _ -> unsupported "this test"
+
 let emit_instr (i : Linear.instruction) =
   match[@warning "-fragile-match"] i.desc with
   | Lprologue | Lepilogue_open | Lepilogue_close | Lreloadretaddr | Lend -> ()
@@ -51,10 +82,27 @@ let emit_instr (i : Linear.instruction) =
     ins "%s = %s" (mem addressing_mode (reg i.arg.(1))) (reg i.arg.(0))
   | Lop (Intop Iadd) -> emit_binop i "+"
   | Lop (Intop Imul) -> emit_binop i "*"
+  | Lop (Intop_imm (Iasr, n)) ->
+    let res = reg i.res.(0) and arg0 = reg i.arg.(0) in
+    if not (String.equal res arg0) then ins "%s = %s" res arg0;
+    ins "%s s>>= %d" res n
   | Lcall_op (Lextcall { func; _ }) -> (
     match Ebpf_helpers.id func with
     | Some id -> ins "call %d" id
     | None -> unsupported ("calling " ^ func ^ ", which is not a BPF helper,"))
+  | Llabel_for_jump_target lbl | Llabel_for_dwarf lbl ->
+    D.define_label (L.create_int Text (Label.to_int lbl))
+  | Lbranch lbl -> ins "goto %s" (label lbl)
+  | Lcondbranch (test, lbl) -> emit_condbranch i test lbl
+  | Lcondbranch3 (lbl0, lbl1, lbl2) ->
+    let arg0 = reg i.arg.(0) in
+    Option.iter (fun l -> ins "if %s < 1 goto %s" arg0 (label l)) lbl0;
+    Option.iter (fun l -> ins "if %s == 1 goto %s" arg0 (label l)) lbl1;
+    Option.iter (fun l -> ins "if %s > 1 goto %s" arg0 (label l)) lbl2
+  | Lswitch lbls ->
+    Array.iteri
+      (fun j l -> ins "if %s == %d goto %s" (reg i.arg.(0)) j (label l))
+      lbls
   | _ -> unsupported "this instruction"
 
 let rec emit_all (i : Linear.instruction) =

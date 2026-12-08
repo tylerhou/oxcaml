@@ -26,10 +26,10 @@ this one have the details.
 
    See `LIBBPF_PLAN.md`; `tests/*.libbpf.diff.expected` and
    `tests/*.run.diff.expected` track progress.
-2. **Comparisons, branches and labels** (`is_immediate_test`, emit for
-   conditional branches, `goto` and labels). Almost every program has an
-   `if`, and the verifier requires checks such as testing a map lookup's
-   result for null.
+2. **Comparisons as values** (`Icomp`). Conditional branches work, but a
+   comparison whose result is used as a value (e.g. a top-level
+   `let ( < ) x y = ...` returning a tagged `bool`) needs `Icomp` and a left
+   shift, and fails in emit.
 3. **Stack frames and spills** (`frame_required`, `frame_size`,
    `slot_offset`, `initial_stack_offset`, `prologue_required`). Functions
    with more than about 9 live values break, and helpers such as map lookups
@@ -123,7 +123,6 @@ counters).
   below), which is incomplete.
 - `is_immediate` is `Use_default`, so constants are loaded into registers
   (`r3 = 3; r0 *= r3`) instead of used as 32-bit immediates (`r0 *= 3`).
-- `is_immediate_test` is a stub (any comparison or conditional branch).
 - `is_store_out_of_range`, `is_offset_out_of_range` are always `Within_range`.
   eBPF memory offsets are signed 16-bit; larger offsets would be emitted and
   rejected by the assembler.
@@ -135,9 +134,15 @@ counters).
 ## emit.ml
 
 - Supported: integer and symbol constants, 64-bit loads/stores (`Word_int`,
-  `Word_val`), `+` and `*`, moves, external calls (`call <name>`), `exit`.
+  `Word_val`), `+` and `*`, moves, external calls (`call <name>`), `exit`,
+  labels, `goto`, conditional branches (`Lcondbranch`, `Lcondbranch3`) and
+  switches (as a chain of `if r == j goto`, since eBPF has no indirect
+  jumps), and `s>>=` by an immediate (needed to untag a `match` scrutinee).
+  `Ieventest` has no single eBPF instruction (only `JSET`, jump if bits
+  set), so it is `if r & 1 goto skip; goto L; skip:`. `Lcondbranch3` is an
+  unsigned comparison with 1, as on amd64.
   Everything else fails with "eBPF: this instruction is unsupported": other
-  ALU operations, comparisons, branches and labels, switches, OCaml calls
+  ALU operations, comparisons as values (`Icomp`), OCaml calls
   and tail calls, sub-word loads/stores (`u8`/`u16`/`u32`, sign extension),
   `Ibswap`, `Csel`.
 - The `unit` argument of a helper with no arguments is still passed
@@ -248,7 +253,11 @@ counters).
   `boot_ocamlopt.exe` for eBPF as needed. It is not part of `make test`.
 - Tests: `count_exec` (static counters), `external_call` (one helper call),
   `wide_const` (64-bit constants need `ll`), `live_across_call` (values live
-  across a helper call must be in r6-r9).
+  across a helper call must be in r6-r9), `branches` (every branch form
+  reachable from OCaml: each `if` or `match` arm adds its own bit to one of
+  three result words, so the run diff compares clang's and our branch
+  outcomes). `Itruetest`/`Ifalsetest` are not covered: a `bool` test
+  compiles to a comparison with 1, and no other source was found.
 - Each test is a `.ml`/`.c` pair compiled with `-O3 -freestanding`, with
   checks, shown for `count_exec`:
   - `count_exec.s.expected`: our full assembly.

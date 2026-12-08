@@ -1,0 +1,632 @@
+	.data
+	.p2align	3
+	.8byte	3840
+	.globl	camlBranches__Pmakeblock_3
+camlBranches__Pmakeblock_3:
+.LcamlBranches__Pmakeblock_3:
+	.8byte	camlBranches__numbers_0
+	.8byte	camlBranches__flags_1
+	.8byte	camlBranches__results_2
+	.data
+	.p2align	3
+	.section .data.s,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000f00
+	.globl	camlBranches__results_2
+camlBranches__results_2:
+.LcamlBranches__results_2:
+	.8byte	0
+	.8byte	0
+	.8byte	0
+	.data
+	.p2align	3
+	.section .data.s,"aw",@progbits
+	.p2align	3
+	.8byte	2816
+	.globl	camlBranches__flags_1
+camlBranches__flags_1:
+.LcamlBranches__flags_1:
+	.8byte	3
+	.8byte	5
+	.data
+	.p2align	3
+	.section .data.s,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000f00
+	.globl	camlBranches__numbers_0
+camlBranches__numbers_0:
+.LcamlBranches__numbers_0:
+	.8byte	3
+	.8byte	-7
+	.8byte	3
+	.text
+	.globl	camlBranches__$2b_0_2_code
+	.type camlBranches__$2b_0_2_code,%function
+camlBranches__$2b_0_2_code:
+	r0 = r1
+	r0 += r2
+	exit
+	.size camlBranches__$2b_0_2_code,. - camlBranches__$2b_0_2_code
+	.section syscall,"ax",@progbits
+	.globl	camlBranches__branches_1_3_code
+	.type camlBranches__branches_1_3_code,%function
+camlBranches__branches_1_3_code:
+	r1 = 8
+	r0 = camlBranches__numbers_0 ll
+	r1 += r0
+	r1 = *(u64 *)(r1 + 0)
+	r0 = *(u64 *)(r0 + 0)
+	if r0 != r1 goto .L115
+	r0 = 1
+	goto .L121
+.L115:
+	r0 = 0
+.L121:
+	r2 = 8
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 == r2 goto .L135
+	r1 = 2
+	r0 += r1
+.L135:
+	r2 = 8
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s>= r2 goto .L149
+	r1 = 4
+	r0 += r1
+.L149:
+	r2 = 8
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s<= r2 goto .L163
+	r1 = 8
+	r0 += r1
+.L163:
+	r2 = 8
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s> r2 goto .L177
+	r1 = 16
+	r0 += r1
+.L177:
+	r2 = 8
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s< r2 goto .L191
+	r1 = 32
+	r0 += r1
+.L191:
+	r2 = 8
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 >= r2 goto .L205
+	r1 = 64
+	r0 += r1
+.L205:
+	r2 = 8
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 <= r2 goto .L219
+	r1 = 128
+	r0 += r1
+.L219:
+	r2 = 8
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 > r2 goto .L233
+	r1 = 256
+	r0 += r1
+.L233:
+	r2 = 8
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 < r2 goto .L247
+	r1 = 512
+	r0 += r1
+.L247:
+	r1 = camlBranches__numbers_0 ll
+	r2 = *(u64 *)(r1 + 0)
+	r3 = 8
+	r1 += r3
+	r1 = *(u64 *)(r1 + 0)
+	if r1 != r2 goto .L261
+	r1 = 1024
+	r0 += r1
+.L261:
+	r1 = camlBranches__numbers_0 ll
+	r2 = *(u64 *)(r1 + 0)
+	r3 = 8
+	r1 += r3
+	r1 = *(u64 *)(r1 + 0)
+	if r1 == r2 goto .L275
+	r1 = 2048
+	r0 += r1
+.L275:
+	r1 = camlBranches__numbers_0 ll
+	r2 = *(u64 *)(r1 + 0)
+	r3 = 8
+	r1 += r3
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s>= r2 goto .L289
+	r1 = 4096
+	r0 += r1
+.L289:
+	r1 = camlBranches__numbers_0 ll
+	r2 = *(u64 *)(r1 + 0)
+	r3 = 8
+	r1 += r3
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s<= r2 goto .L303
+	r1 = 8192
+	r0 += r1
+.L303:
+	r1 = camlBranches__numbers_0 ll
+	r2 = *(u64 *)(r1 + 0)
+	r3 = 8
+	r1 += r3
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s> r2 goto .L317
+	r1 = 16384
+	r0 += r1
+.L317:
+	r1 = camlBranches__numbers_0 ll
+	r2 = *(u64 *)(r1 + 0)
+	r3 = 8
+	r1 += r3
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s< r2 goto .L331
+	r1 = 32768
+	r0 += r1
+.L331:
+	r1 = camlBranches__numbers_0 ll
+	r2 = *(u64 *)(r1 + 0)
+	r3 = 8
+	r1 += r3
+	r1 = *(u64 *)(r1 + 0)
+	if r1 >= r2 goto .L345
+	r1 = 65536
+	r0 += r1
+.L345:
+	r1 = camlBranches__numbers_0 ll
+	r2 = *(u64 *)(r1 + 0)
+	r3 = 8
+	r1 += r3
+	r1 = *(u64 *)(r1 + 0)
+	if r1 <= r2 goto .L359
+	r1 = 131072
+	r0 += r1
+.L359:
+	r1 = camlBranches__numbers_0 ll
+	r2 = *(u64 *)(r1 + 0)
+	r3 = 8
+	r1 += r3
+	r1 = *(u64 *)(r1 + 0)
+	if r1 > r2 goto .L373
+	r1 = 262144
+	r0 += r1
+.L373:
+	r1 = camlBranches__numbers_0 ll
+	r2 = *(u64 *)(r1 + 0)
+	r3 = 8
+	r1 += r3
+	r1 = *(u64 *)(r1 + 0)
+	if r1 < r2 goto .L387
+	r1 = 524288
+	r0 += r1
+.L387:
+	r2 = 16
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 != r2 goto .L401
+	r1 = 1048576
+	r0 += r1
+.L401:
+	r2 = 16
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 == r2 goto .L415
+	r1 = 2097152
+	r0 += r1
+.L415:
+	r2 = 16
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s>= r2 goto .L429
+	r1 = 4194304
+	r0 += r1
+.L429:
+	r2 = 16
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s<= r2 goto .L443
+	r1 = 8388608
+	r0 += r1
+.L443:
+	r2 = 16
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s> r2 goto .L457
+	r1 = 16777216
+	r0 += r1
+.L457:
+	r2 = 16
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s< r2 goto .L471
+	r1 = 33554432
+	r0 += r1
+.L471:
+	r2 = 16
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 >= r2 goto .L485
+	r1 = 67108864
+	r0 += r1
+.L485:
+	r2 = 16
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 <= r2 goto .L499
+	r1 = 134217728
+	r0 += r1
+.L499:
+	r2 = 16
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 > r2 goto .L513
+	r1 = 268435456
+	r0 += r1
+.L513:
+	r2 = 16
+	r1 = camlBranches__numbers_0 ll
+	r2 += r1
+	r2 = *(u64 *)(r2 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 < r2 goto .L524
+	r1 = 536870912
+	r0 += r1
+.L524:
+	r1 = camlBranches__results_2 ll
+	*(u64 *)(r1 + 0) = r0
+	r0 = camlBranches__numbers_0 ll
+	r0 = *(u64 *)(r0 + 0)
+	if r0 != 3 goto .L533
+	r0 = 1
+	goto .L539
+.L533:
+	r0 = 0
+.L539:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 == 3 goto .L551
+	r1 = 2
+	r0 += r1
+.L551:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s>= 3 goto .L563
+	r1 = 4
+	r0 += r1
+.L563:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s<= 3 goto .L575
+	r1 = 8
+	r0 += r1
+.L575:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s> 3 goto .L587
+	r1 = 16
+	r0 += r1
+.L587:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s< 3 goto .L599
+	r1 = 32
+	r0 += r1
+.L599:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 >= 3 goto .L611
+	r1 = 64
+	r0 += r1
+.L611:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 <= 3 goto .L623
+	r1 = 128
+	r0 += r1
+.L623:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 > 3 goto .L635
+	r1 = 256
+	r0 += r1
+.L635:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 < 3 goto .L647
+	r1 = 512
+	r0 += r1
+.L647:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 != -7 goto .L659
+	r1 = 1024
+	r0 += r1
+.L659:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 == -7 goto .L671
+	r1 = 2048
+	r0 += r1
+.L671:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s>= -7 goto .L683
+	r1 = 4096
+	r0 += r1
+.L683:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s<= -7 goto .L695
+	r1 = 8192
+	r0 += r1
+.L695:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s> -7 goto .L707
+	r1 = 16384
+	r0 += r1
+.L707:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s< -7 goto .L719
+	r1 = 32768
+	r0 += r1
+.L719:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 >= -7 goto .L731
+	r1 = 65536
+	r0 += r1
+.L731:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 <= -7 goto .L743
+	r1 = 131072
+	r0 += r1
+.L743:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 > -7 goto .L755
+	r1 = 262144
+	r0 += r1
+.L755:
+	r1 = camlBranches__numbers_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 < -7 goto .L767
+	r1 = 524288
+	r0 += r1
+.L767:
+	r1 = 8
+	r2 = camlBranches__numbers_0 ll
+	r1 += r2
+	r1 = *(u64 *)(r1 + 0)
+	if r1 != 3 goto .L780
+	r1 = 1048576
+	r0 += r1
+.L780:
+	r1 = 8
+	r2 = camlBranches__numbers_0 ll
+	r1 += r2
+	r1 = *(u64 *)(r1 + 0)
+	if r1 == 3 goto .L793
+	r1 = 2097152
+	r0 += r1
+.L793:
+	r1 = 8
+	r2 = camlBranches__numbers_0 ll
+	r1 += r2
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s>= 3 goto .L806
+	r1 = 4194304
+	r0 += r1
+.L806:
+	r1 = 8
+	r2 = camlBranches__numbers_0 ll
+	r1 += r2
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s<= 3 goto .L819
+	r1 = 8388608
+	r0 += r1
+.L819:
+	r1 = 8
+	r2 = camlBranches__numbers_0 ll
+	r1 += r2
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s> 3 goto .L832
+	r1 = 16777216
+	r0 += r1
+.L832:
+	r1 = 8
+	r2 = camlBranches__numbers_0 ll
+	r1 += r2
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s< 3 goto .L845
+	r1 = 33554432
+	r0 += r1
+.L845:
+	r1 = 8
+	r2 = camlBranches__numbers_0 ll
+	r1 += r2
+	r1 = *(u64 *)(r1 + 0)
+	if r1 >= 3 goto .L858
+	r1 = 67108864
+	r0 += r1
+.L858:
+	r1 = 8
+	r2 = camlBranches__numbers_0 ll
+	r1 += r2
+	r1 = *(u64 *)(r1 + 0)
+	if r1 <= 3 goto .L871
+	r1 = 134217728
+	r0 += r1
+.L871:
+	r1 = 8
+	r2 = camlBranches__numbers_0 ll
+	r1 += r2
+	r1 = *(u64 *)(r1 + 0)
+	if r1 > 3 goto .L884
+	r1 = 268435456
+	r0 += r1
+.L884:
+	r1 = 8
+	r2 = camlBranches__numbers_0 ll
+	r1 += r2
+	r1 = *(u64 *)(r1 + 0)
+	if r1 < 3 goto .L894
+	r1 = 536870912
+	r0 += r1
+.L894:
+	r1 = 8
+	r2 = camlBranches__results_2 ll
+	r1 += r2
+	*(u64 *)(r1 + 0) = r0
+	r0 = 8
+	r1 = camlBranches__flags_1 ll
+	r0 += r1
+	r0 = *(u64 *)(r0 + 0)
+	if r0 & 1 goto .L1069
+	goto .L905
+.L1069:
+	r0 = 1
+	goto .L911
+.L905:
+	r0 = 0
+.L911:
+	r1 = 8
+	r2 = camlBranches__flags_1 ll
+	r1 += r2
+	r1 = *(u64 *)(r1 + 0)
+	if r1 & 1 goto .L924
+	r1 = 2
+	r0 += r1
+.L924:
+	r1 = camlBranches__flags_1 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 == 1 goto .L936
+	r1 = 4
+	r0 += r1
+.L936:
+	r1 = camlBranches__flags_1 ll
+	r1 = *(u64 *)(r1 + 0)
+	if r1 != 1 goto .L948
+	r1 = 8
+	r0 += r1
+.L948:
+	r1 = 8
+	r2 = camlBranches__flags_1 ll
+	r1 += r2
+	r1 = *(u64 *)(r1 + 0)
+	if r1 <= 5 goto .L955
+	r1 = 128
+	r0 += r1
+	goto .L972
+.L955:
+	r1 s>>= 1
+	if r1 == 1 goto .L961
+	if r1 > 1 goto .L964
+	r1 = 16
+	r0 += r1
+	goto .L972
+.L961:
+	r1 = 32
+	r0 += r1
+	goto .L972
+.L964:
+	r1 = 64
+	r0 += r1
+.L972:
+	r1 = 8
+	r2 = camlBranches__flags_1 ll
+	r1 += r2
+	r1 = *(u64 *)(r1 + 0)
+	if r1 <= 9 goto .L979
+	r1 = 8192
+	r0 += r1
+	goto .L999
+.L979:
+	r1 s>>= 1
+	if r1 == 0 goto .L982
+	if r1 == 1 goto .L985
+	if r1 == 2 goto .L988
+	if r1 == 3 goto .L991
+	if r1 == 4 goto .L994
+.L982:
+	r1 = 256
+	r0 += r1
+	goto .L999
+.L985:
+	r1 = 512
+	r0 += r1
+	goto .L999
+.L988:
+	r1 = 1024
+	r0 += r1
+	goto .L999
+.L991:
+	r1 = 2048
+	r0 += r1
+	goto .L999
+.L994:
+	r1 = 4096
+	r0 += r1
+.L999:
+	r1 = 16
+	r2 = camlBranches__results_2 ll
+	r1 += r2
+	*(u64 *)(r1 + 0) = r0
+	r0 = 0
+	exit
+	.size camlBranches__branches_1_3_code,. - camlBranches__branches_1_3_code
+	.section license,"aw",@progbits
+	.ascii	"GPL\0"

@@ -1,0 +1,36 @@
+--- clang
++++ ocaml
+@@ -1,21 +1,21 @@
+ == sections
++.text TEXT
++.data DATA
++.rel.data
++.data.s DATA
+ syscall TEXT
+ .relsyscall
+-.data DATA
+-.bss BSS
+ license DATA
+ == global symbols
+-D LICENSE
+-D a
+-D b
+-T branches
+-D c
+-D flag
+-B results
+-D small
++T camlBranches__$2b_0_2_code
++D camlBranches__Pmakeblock_3
++T camlBranches__branches_1_3_code
++D camlBranches__flags_1
++D camlBranches__numbers_0
++D camlBranches__results_2
+ == license
+ GPL
+ == libbpf
+ map data
+-map bss
+-program branches
++map data_s
++program camlBranches__branches_1_3_code

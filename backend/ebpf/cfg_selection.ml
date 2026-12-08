@@ -4,9 +4,10 @@ let is_immediate (_ : Operation.integer_operation) (_ : int) :
     is_immediate_result =
   Use_default
 
-let is_immediate_test (_ : Operation.integer_comparison) (_ : int) :
-    is_immediate_result =
-  Misc.fatal_error "eBPF: Cfg_selection.is_immediate_test is not implemented"
+let is_immediate_test (_ : Operation.integer_comparison) n : is_immediate_result
+    =
+  Is_immediate
+    (Int32.to_int Int32.min_int <= n && n <= Int32.to_int Int32.max_int)
 
 let is_simple_expr (_ : Cmm.expression) : is_simple_expr_result = Use_default
 
