@@ -1,0 +1,7 @@
+--- clang
++++ ocaml
+@@ -1,2 +1,3 @@
+ retval 0
+-map .bss: 5 50
++map .data: 2816 0 0
++map .data.counters: 72057594037929728 50 72057594037929728 5

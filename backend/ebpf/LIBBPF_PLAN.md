@@ -131,7 +131,12 @@ To verify early:
    5 times. `count_exec` gives the same counters (5 and 50) and return value
    (0) as C, and `external_call` returns a timestamp. The run found that a
    tagged `int` return gives 1 for 0, so `[@ebpf.program]` functions must now
-   return an unboxed or untagged integer.
+   return an unboxed or untagged integer. Level 3 is now automated: the
+   runner is `tests/ebpf_run.c`, installed once with CAP_BPF as
+   `oxcaml-ebpf-run` (see its header). When it is on the PATH,
+   `runtest-ebpf` runs both objects and diffs their output against
+   `tests/*.run.diff.expected`. Level 2 is covered too, since running
+   loads through the verifier.
 7. Attributes (A) instead of D (done, except the Merlin import):
    `[@ebpf.program "section"]` on a function and `[@@@ebpf.license "..."]`,
    see `OXCAML_CHANGES.md`. Non-program functions stay in `.text` as

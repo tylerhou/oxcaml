@@ -125,6 +125,52 @@
 
 (rule
  (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:oxcaml-ebpf-run}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:count_exec.clang.s}
+    -o
+    count_exec.clang.run.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:count_exec.s}
+    -o
+    count_exec.ml.run.o)
+   (with-stdout-to
+    count_exec.clang.run
+    (run oxcaml-ebpf-run count_exec.clang.run.o 5))
+   (with-stdout-to
+    count_exec.run
+    (run oxcaml-ebpf-run count_exec.ml.run.o 5))
+   (with-stdout-to
+    count_exec.run.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      count_exec.clang.run
+      count_exec.run)))
+   (diff count_exec.run.diff.expected count_exec.run.diff))))
+
+(rule
+ (enabled_if
   (= %{env:ARCH=amd64} ebpf))
  (targets external_call.s)
  (deps external_call.ml)
@@ -247,3 +293,49 @@
       external_call.clang.libbpf
       external_call.libbpf)))
    (diff external_call.libbpf.diff.expected external_call.libbpf.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:oxcaml-ebpf-run}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:external_call.clang.s}
+    -o
+    external_call.clang.run.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:external_call.s}
+    -o
+    external_call.ml.run.o)
+   (with-stdout-to
+    external_call.clang.run
+    (run oxcaml-ebpf-run --nonzero-retval external_call.clang.run.o 5))
+   (with-stdout-to
+    external_call.run
+    (run oxcaml-ebpf-run --nonzero-retval external_call.ml.run.o 5))
+   (with-stdout-to
+    external_call.run.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      external_call.clang.run
+      external_call.run)))
+   (diff external_call.run.diff.expected external_call.run.diff))))

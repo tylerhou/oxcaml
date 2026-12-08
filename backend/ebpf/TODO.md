@@ -20,10 +20,12 @@ this one have the details.
      kernel truncates them to 15 characters: `camlCount_exec_`);
    - `[@@static]` submodule blocks (`Pmakeblock_2` in `count_exec`) are
      still emitted, giving an extra `.data` map with a relocation;
-   - loading and running need root, so are checked by hand (plan step 6,
-     Levels 2 and 3, both done).
+   - loading and running need CAP_BPF, so `runtest-ebpf` only runs the
+     programs if `oxcaml-ebpf-run` is installed (`tests/ebpf_run.c`);
+     otherwise those rules are skipped.
 
-   See `LIBBPF_PLAN.md`; `tests/*.libbpf.diff.expected` track progress.
+   See `LIBBPF_PLAN.md`; `tests/*.libbpf.diff.expected` and
+   `tests/*.run.diff.expected` track progress.
 2. **Calls clobber r0-r5** (`destroyed_at_*`, `is_destruction_point`). Values
    live across a helper call can be silently corrupted. Small; test with a
    value live across two calls of a 64-bit helper.
@@ -201,6 +203,13 @@ counters).
   literals are allowed). Easy change if wanted, to keep accessors next to
   their state: also accept `Texp_function` in `register_static_module`;
   functions never hold heap state.
+- Mutable mixed records are rejected if they have any value field, even an
+  immediate one: `{ mutable hits : int; mutable sum : int64# }` fails with
+  "a mutable field may hold a pointer". Flambda's `Block_kind.Mixed` only
+  has the shape, whose value-prefix kinds lack subkinds, so
+  `static_storage_block` can't tell `int` from a pointer. Needs the
+  subkinds threaded through `Block_kind.Mixed`, or the check done earlier,
+  on Lambda's mixed block shape.
 - Each static block keeps its 8-byte OCaml header, visible in a libbpf map.
 - All-zero modules could go in `.bss.<name>`; they always use `.data.<name>`.
 - Section names are only `.data.` plus the module's own name, lowercased:

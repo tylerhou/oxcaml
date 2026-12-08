@@ -1,4 +1,4 @@
-let tests = ["count_exec"; "external_call"]
+let tests = ["count_exec", ""; "external_call", "--nonzero-retval"]
 
 let template =
   {|(rule
@@ -125,17 +125,64 @@ let template =
       ${name}.clang.libbpf
       ${name}.libbpf)))
    (diff ${name}.libbpf.diff.expected ${name}.libbpf.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:oxcaml-ebpf-run}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:${name}.clang.s}
+    -o
+    ${name}.clang.run.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:${name}.s}
+    -o
+    ${name}.ml.run.o)
+   (with-stdout-to
+    ${name}.clang.run
+    (run oxcaml-ebpf-run ${run_flags}${name}.clang.run.o 5))
+   (with-stdout-to
+    ${name}.run
+    (run oxcaml-ebpf-run ${run_flags}${name}.ml.run.o 5))
+   (with-stdout-to
+    ${name}.run.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      ${name}.clang.run
+      ${name}.run)))
+   (diff ${name}.run.diff.expected ${name}.run.diff))))
 |}
 
 let () =
   List.iteri
-    (fun i name ->
+    (fun i (name, run_flags) ->
       if i > 0 then print_newline ();
       let buf = Buffer.create 4096 in
       Buffer.add_substitute buf
         (function
           | "name" -> name
           | "Name" -> String.capitalize_ascii name
+          | "run_flags" -> if run_flags = "" then "" else run_flags ^ " "
           | v -> invalid_arg ("gen_dune: unknown variable " ^ v))
         template;
       print_string (Buffer.contents buf))
