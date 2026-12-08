@@ -510,3 +510,174 @@
       wide_const.clang.run
       wide_const.run)))
    (diff wide_const.run.diff.expected wide_const.run.diff))))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (targets live_across_call.s)
+ (deps live_across_call.ml)
+ (action
+  (run
+   %{dep:../../../boot_ocamlopt.exe}
+   -nostdlib
+   -nopervasives
+   -O3
+   -freestanding
+   -S
+   -c
+   %{deps})))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (diff live_across_call.s.expected live_across_call.s)))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-stdout-to
+    live_across_call.clang.body
+    (run sh %{dep:body.sh} %{dep:live_across_call.clang.s} live_across_call))
+   (with-stdout-to
+    live_across_call.body
+    (run
+     sh
+     %{dep:body.sh}
+     %{dep:live_across_call.s}
+     "camlLive_across_call__live_across_call_[0-9_]+_code"))
+   (with-stdout-to
+    live_across_call.body.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      live_across_call.clang.body
+      live_across_call.body)))
+   (diff live_across_call.body.diff.expected live_across_call.body.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-outputs-to
+    live_across_call.llvm-mc
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      llvm-mc
+      -triple
+      bpfel
+      -filetype=obj
+      %{dep:live_across_call.s}
+      -o
+      live_across_call.o)))
+   (diff live_across_call.llvm-mc.expected live_across_call.llvm-mc))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:llvm-objdump}
+   %{bin-available:llvm-readelf}
+   %{bin-available:llvm-nm}
+   %{bin-available:bpftool}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:live_across_call.clang.s}
+    -o
+    live_across_call.clang.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:live_across_call.s}
+    -o
+    live_across_call.ml.o)
+   (with-stdout-to
+    live_across_call.clang.libbpf
+    (run sh %{dep:libbpf.sh} live_across_call.clang.o))
+   (with-stdout-to
+    live_across_call.libbpf
+    (run sh %{dep:libbpf.sh} live_across_call.ml.o))
+   (with-stdout-to
+    live_across_call.libbpf.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      live_across_call.clang.libbpf
+      live_across_call.libbpf)))
+   (diff live_across_call.libbpf.diff.expected live_across_call.libbpf.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:oxcaml-ebpf-run}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:live_across_call.clang.s}
+    -o
+    live_across_call.clang.run.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:live_across_call.s}
+    -o
+    live_across_call.ml.run.o)
+   (with-stdout-to
+    live_across_call.clang.run
+    (run oxcaml-ebpf-run live_across_call.clang.run.o 5))
+   (with-stdout-to
+    live_across_call.run
+    (run oxcaml-ebpf-run live_across_call.ml.run.o 5))
+   (with-stdout-to
+    live_across_call.run.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      live_across_call.clang.run
+      live_across_call.run)))
+   (diff live_across_call.run.diff.expected live_across_call.run.diff))))

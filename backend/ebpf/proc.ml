@@ -58,9 +58,32 @@ let destroyed_at_pushtrap = [||]
 
 let destroyed_at_basic _ = [||]
 
-let destroyed_at_terminator _ = [||]
+let destroyed_at_call =
+  let regs : Regs.Phys_reg.t array = [| R0; R1; R2; R3; R4; R5 |] in
+  Array.map (phys_reg Cmm.Int) regs
 
-let is_destruction_point ~more_destruction_points:_ _ = false
+let destroyed_at_terminator (terminator : Cfg_intf.S.terminator) =
+  match terminator with
+  | Never ->
+    Misc.fatal_error "eBPF: Proc.destroyed_at_terminator: unexpected Never"
+  | Call _ | Call_no_return _ | Prim { op = External _; _ } | Invalid _ ->
+    destroyed_at_call
+  | Always _ | Parity_test _ | Truth_test _ | Float_test _ | Int_test _
+  | Switch _ | Return | Raise _ | Tailcall_self _ | Tailcall_func _
+  | Prim { op = Probe _; _ } ->
+    [||]
+
+let is_destruction_point ~more_destruction_points
+    (terminator : Cfg_intf.S.terminator) =
+  match terminator with
+  | Never ->
+    Misc.fatal_error "eBPF: Proc.is_destruction_point: unexpected Never"
+  | Call _ | Call_no_return _ | Prim { op = External _; _ } | Invalid _ ->
+    more_destruction_points
+  | Always _ | Parity_test _ | Truth_test _ | Float_test _ | Int_test _
+  | Switch _ | Return | Raise _ | Tailcall_self _ | Tailcall_func _
+  | Prim { op = Probe _; _ } ->
+    false
 
 let initial_stack_offset ~num_stack_slots:_ ~contains_calls:_ =
   Misc.fatal_error "eBPF: Proc.initial_stack_offset is not implemented"

@@ -1,0 +1,30 @@
+--- clang
++++ ocaml
+@@ -1,15 +1,20 @@
+ == sections
++.text TEXT
++.data DATA
++.rel.data
++.data.counters DATA
+ syscall TEXT
+ .relsyscall
+-.bss BSS
+ license DATA
+ == global symbols
+-D LICENSE
+-B a
+-B b
+-T live_across_call
++T camlLive_across_call__$2b_0_2_code
++D camlLive_across_call__Pmakeblock_2
++D camlLive_across_call__a_0
++D camlLive_across_call__b_1
++T camlLive_across_call__live_across_call_1_3_code
+ == license
+ GPL
+ == libbpf
+-map bss
+-program live_across_call
++map data
++map data_counters
++program camlLive_across_call__live_across_call_1_3_code

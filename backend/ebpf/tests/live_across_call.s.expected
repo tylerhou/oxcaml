@@ -1,0 +1,59 @@
+	.data
+	.p2align	3
+	.8byte	2816
+	.globl	camlLive_across_call__Pmakeblock_2
+camlLive_across_call__Pmakeblock_2:
+.LcamlLive_across_call__Pmakeblock_2:
+	.8byte	camlLive_across_call__a_0
+	.8byte	camlLive_across_call__b_1
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlLive_across_call__b_1
+camlLive_across_call__b_1:
+.LcamlLive_across_call__b_1:
+	.8byte	0
+	.data
+	.p2align	3
+	.section .data.counters,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000700
+	.globl	camlLive_across_call__a_0
+camlLive_across_call__a_0:
+.LcamlLive_across_call__a_0:
+	.8byte	0
+	.text
+	.globl	camlLive_across_call__$2b_0_2_code
+	.type camlLive_across_call__$2b_0_2_code,%function
+camlLive_across_call__$2b_0_2_code:
+	r0 = r1
+	r0 += r2
+	exit
+	.size camlLive_across_call__$2b_0_2_code,. - camlLive_across_call__$2b_0_2_code
+	.section syscall,"ax",@progbits
+	.globl	camlLive_across_call__live_across_call_1_3_code
+	.type camlLive_across_call__live_across_call_1_3_code,%function
+camlLive_across_call__live_across_call_1_3_code:
+	r0 = 1
+	r1 = camlLive_across_call__a_0 ll
+	r1 = *(u64 *)(r1 + 0)
+	r6 = r1
+	r6 += r0
+	r0 = 2
+	r1 = camlLive_across_call__b_1 ll
+	r1 = *(u64 *)(r1 + 0)
+	r7 = r1
+	r7 += r0
+	r1 = 1
+	call 5
+	r0 = camlLive_across_call__a_0 ll
+	*(u64 *)(r0 + 0) = r6
+	r0 = camlLive_across_call__b_1 ll
+	*(u64 *)(r0 + 0) = r7
+	r0 = 0
+	exit
+	.size camlLive_across_call__live_across_call_1_3_code,. - camlLive_across_call__live_across_call_1_3_code
+	.section license,"aw",@progbits
+	.ascii	"GPL\0"

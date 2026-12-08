@@ -1,7 +1,8 @@
 let tests =
   [ "count_exec", "";
     "external_call", "--nonzero-retval";
-    "wide_const", "" ]
+    "wide_const", "";
+    "live_across_call", "" ]
 
 let template =
   {|(rule

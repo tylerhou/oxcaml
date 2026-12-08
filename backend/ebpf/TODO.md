@@ -26,35 +26,32 @@ this one have the details.
 
    See `LIBBPF_PLAN.md`; `tests/*.libbpf.diff.expected` and
    `tests/*.run.diff.expected` track progress.
-2. **Calls clobber r0-r5** (`destroyed_at_*`, `is_destruction_point`). Values
-   live across a helper call can be silently corrupted. Small; test with a
-   value live across two calls of a 64-bit helper.
-3. **Comparisons, branches and labels** (`is_immediate_test`, emit for
+2. **Comparisons, branches and labels** (`is_immediate_test`, emit for
    conditional branches, `goto` and labels). Almost every program has an
    `if`, and the verifier requires checks such as testing a map lookup's
    result for null.
-4. **Stack frames and spills** (`frame_required`, `frame_size`,
+3. **Stack frames and spills** (`frame_required`, `frame_size`,
    `slot_offset`, `initial_stack_offset`, `prologue_required`). Functions
    with more than about 9 live values break, and helpers such as map lookups
    take pointers to keys on the stack.
-5. **Maps** (BTF map definitions in a `.maps` section, pointer arguments to
+4. **Maps** (BTF map definitions in a `.maps` section, pointer arguments to
    helpers). Maps are how programs share data with user space and keep state
    per key, beyond `[@@static]` globals.
-6. **The rest of the integer instructions**: `-`, `&`, `|`, `^`, shifts,
+5. **The rest of the integer instructions**: `-`, `&`, `|`, `^`, shifts,
    division and modulo; two-address constraints in selection (the emit
    workaround is only correct for commutative operations); 32-bit
    immediates; the 16-bit offset range check.
-7. **Smaller loads and stores** (`u8`/`u16`/`u32`, sign extension). The
+6. **Smaller loads and stores** (`u8`/`u16`/`u32`, sign extension). The
    program context and packet data are mostly 32-bit or smaller fields.
-8. **`operation_supported` and `expression_supported`**, so unsupported OCaml
+7. **`operation_supported` and `expression_supported`**, so unsupported OCaml
    features (floats, allocation, atomics, ...) give a clear error during
    selection instead of a "not implemented" crash or a failure in emit.
-9. **OCaml-to-OCaml calls** (BPF-to-BPF: `loc_arguments`,
+8. **OCaml-to-OCaml calls** (BPF-to-BPF: `loc_arguments`,
    `loc_results_call`, `call` to a local function). Flambda's `-O3`
    inlining covers many cases until then.
-10. **32-bit helper results** (zero- and sign-extension), e.g.
-    `bpf_get_prandom_u32`.
-11. **Proper target description** (a `BPF` architecture in `Target_system`,
+9. **32-bit helper results** (zero- and sign-extension), e.g.
+   `bpf_get_prandom_u32`.
+10. **Proper target description** (a `BPF` architecture in `Target_system`,
     `Config.architecture = "ebpf"`), for the arm64-flavored directives,
     symbol encoding and section flags. Not urgent while `llvm-mc` accepts the
     output.
@@ -67,10 +64,11 @@ counters).
 ## proc.ml
 
 ### Minimal implementations that are wrong in general
-- `destroyed_at_basic`, `destroyed_at_terminator` return `[||]`. BPF calls
-  (helpers and BPF-to-BPF) clobber r0-r5, so values live across a call can be
-  corrupted. Calls should destroy r0-r5; `Call_no_return` and `Invalid` too.
-- `is_destruction_point` is always `false`. Should be true for calls.
+- Calls destroy r0-r5 (`destroyed_at_terminator`), leaving only r6-r9 for
+  values live across a call. A fifth such value needs a spill, which needs
+  stack frames (below).
+- `destroyed_at_basic` returns `[||]`; correct while no basic instruction
+  clobbers a register (no allocation, polling or division).
 - `frame_required` is `false` and `frame_size` is `0`. Any function that
   spills gets no stack frame; spill slots would overlap or be missing.
   The frame is addressed from r10 (read-only frame pointer) and is limited to
@@ -244,24 +242,36 @@ counters).
 
 ## Testing
 
-- `tests/` has `count_exec` (static counters) and `external_call` (one
-  helper call). Each has three golden-file checks, shown for `count_exec`:
-  - `count_exec.s.expected`: our full assembly output.
-  - `count_exec.body.diff.expected`: the diff between clang's and our
-    function body, extracted by `body.sh`, which also strips OCaml symbol
-    mangling (`camlCount_exec__exec_count_0` becomes `exec_count`).
-  - `count_exec.llvm-mc.expected`: `llvm-mc -triple bpfel` errors (currently
-    empty: it assembles). Skipped if `llvm-mc` is not installed.
-
-  Nothing is loaded or run, so the checks say nothing about correctness. Run
-  with
+- Run with
   `ARCH=ebpf dune build --build-dir=_build_ebpf @backend/ebpf/tests/runtest-ebpf`
-  (add `--auto-promote` to update the golden files).
-- The dune rules are written by hand; each test has its own copy of the
-  four rules.
-- The `*.clang.s` files were generated with clang 18:
+  (add `--auto-promote` to update golden files). It rebuilds
+  `boot_ocamlopt.exe` for eBPF as needed. It is not part of `make test`.
+- Tests: `count_exec` (static counters), `external_call` (one helper call),
+  `wide_const` (64-bit constants need `ll`), `live_across_call` (values live
+  across a helper call must be in r6-r9).
+- Each test is a `.ml`/`.c` pair compiled with `-O3 -freestanding`, with
+  checks, shown for `count_exec`:
+  - `count_exec.s.expected`: our full assembly.
+  - `count_exec.body.diff.expected`: clang's function body against ours
+    (`body.sh` extracts it and strips OCaml mangling).
+  - `count_exec.llvm-mc.expected`: `llvm-mc -triple bpfel` errors.
+  - `count_exec.libbpf.diff.expected`: what libbpf sees in each object
+    (`libbpf.sh`: sections, symbols, license, maps and programs).
+  - `count_exec.run.diff.expected`: both objects loaded through the kernel
+    verifier and run 5 times with `BPF_PROG_TEST_RUN`; return value and
+    data maps as 64-bit words. Needs `oxcaml-ebpf-run` (`tests/ebpf_run.c`,
+    install command in its header) on the PATH with CAP_BPF, otherwise
+    skipped. It is installed on the main dev machine.
+- The dune rules are generated: add a test to the `tests` list in
+  `tests/gen/gen_dune.ml` (with `--nonzero-retval` if its return value
+  varies), create empty `*.expected` files, and run with `--auto-promote`
+  until stable (the first run only updates `dune.inc`).
+- `*.clang.s` were generated with clang 18:
   `clang -O2 -target bpf -fno-verbose-asm -I/usr/include/aarch64-linux-gnu
-  -S <test>.c`.
-- The eBPF test is not part of `make test`.
+  -S <test>.c`. Test programs use `SEC("syscall")`, which is test-runnable
+  without input (`bpftool prog run` can't run it: it always passes
+  `data_in`).
+- Error cases (rejected attributes, too many arguments) have no automated
+  tests: the generator only handles successful compiles.
 - Not documented yet: the minimal `proc.ml`, `cfg_selection.ml` and `emit.ml`
   implementations are not described in a `DECISIONS` file.
