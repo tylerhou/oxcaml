@@ -852,3 +852,174 @@
       branches.clang.run
       branches.run)))
    (diff branches.run.diff.expected branches.run.diff))))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (targets comparisons.s)
+ (deps comparisons.ml)
+ (action
+  (run
+   %{dep:../../../boot_ocamlopt.exe}
+   -nostdlib
+   -nopervasives
+   -O3
+   -freestanding
+   -S
+   -c
+   %{deps})))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (diff comparisons.s.expected comparisons.s)))
+
+(rule
+ (enabled_if
+  (= %{env:ARCH=amd64} ebpf))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-stdout-to
+    comparisons.clang.body
+    (run sh %{dep:body.sh} %{dep:comparisons.clang.s} comparisons))
+   (with-stdout-to
+    comparisons.body
+    (run
+     sh
+     %{dep:body.sh}
+     %{dep:comparisons.s}
+     "camlComparisons__comparisons_[0-9_]+_code"))
+   (with-stdout-to
+    comparisons.body.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      comparisons.clang.body
+      comparisons.body)))
+   (diff comparisons.body.diff.expected comparisons.body.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (with-outputs-to
+    comparisons.llvm-mc
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      llvm-mc
+      -triple
+      bpfel
+      -filetype=obj
+      %{dep:comparisons.s}
+      -o
+      comparisons.o)))
+   (diff comparisons.llvm-mc.expected comparisons.llvm-mc))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:llvm-objdump}
+   %{bin-available:llvm-readelf}
+   %{bin-available:llvm-nm}
+   %{bin-available:bpftool}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:comparisons.clang.s}
+    -o
+    comparisons.clang.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:comparisons.s}
+    -o
+    comparisons.ml.o)
+   (with-stdout-to
+    comparisons.clang.libbpf
+    (run sh %{dep:libbpf.sh} comparisons.clang.o))
+   (with-stdout-to
+    comparisons.libbpf
+    (run sh %{dep:libbpf.sh} comparisons.ml.o))
+   (with-stdout-to
+    comparisons.libbpf.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      comparisons.clang.libbpf
+      comparisons.libbpf)))
+   (diff comparisons.libbpf.diff.expected comparisons.libbpf.diff))))
+
+(rule
+ (enabled_if
+  (and
+   (= %{env:ARCH=amd64} ebpf)
+   %{bin-available:llvm-mc}
+   %{bin-available:oxcaml-ebpf-run}))
+ (alias runtest-ebpf)
+ (action
+  (progn
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:comparisons.clang.s}
+    -o
+    comparisons.clang.run.o)
+   (run
+    llvm-mc
+    -triple
+    bpfel
+    -filetype=obj
+    %{dep:comparisons.s}
+    -o
+    comparisons.ml.run.o)
+   (with-stdout-to
+    comparisons.clang.run
+    (run oxcaml-ebpf-run comparisons.clang.run.o 5))
+   (with-stdout-to
+    comparisons.run
+    (run oxcaml-ebpf-run comparisons.ml.run.o 5))
+   (with-stdout-to
+    comparisons.run.diff
+    (with-accepted-exit-codes
+     (or 0 1)
+     (run
+      diff
+      -u
+      --label
+      clang
+      --label
+      ocaml
+      comparisons.clang.run
+      comparisons.run)))
+   (diff comparisons.run.diff.expected comparisons.run.diff))))

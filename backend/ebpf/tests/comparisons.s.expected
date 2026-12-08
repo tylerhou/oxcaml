@@ -1,0 +1,599 @@
+	.data
+	.p2align	3
+	.8byte	3840
+	.globl	camlComparisons__Pmakeblock_3
+camlComparisons__Pmakeblock_3:
+.LcamlComparisons__Pmakeblock_3:
+	.8byte	camlComparisons__numbers_0
+	.8byte	camlComparisons__flags_1
+	.8byte	camlComparisons__results_2
+	.data
+	.p2align	3
+	.section .data.s,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000f00
+	.globl	camlComparisons__results_2
+camlComparisons__results_2:
+.LcamlComparisons__results_2:
+	.8byte	0
+	.8byte	0
+	.8byte	0
+	.data
+	.p2align	3
+	.section .data.s,"aw",@progbits
+	.p2align	3
+	.8byte	1792
+	.globl	camlComparisons__flags_1
+camlComparisons__flags_1:
+.LcamlComparisons__flags_1:
+	.8byte	1
+	.data
+	.p2align	3
+	.section .data.s,"aw",@progbits
+	.p2align	3
+	.8byte	0x100000000000f00
+	.globl	camlComparisons__numbers_0
+camlComparisons__numbers_0:
+.LcamlComparisons__numbers_0:
+	.8byte	3
+	.8byte	-7
+	.8byte	3
+	.text
+	.globl	camlComparisons__$2b_0_5_code
+	.type camlComparisons__$2b_0_5_code,%function
+camlComparisons__$2b_0_5_code:
+	r0 = r1
+	r0 += r2
+	exit
+	.size camlComparisons__$2b_0_5_code,. - camlComparisons__$2b_0_5_code
+	.text
+	.globl	camlComparisons__$2a_1_6_code
+	.type camlComparisons__$2a_1_6_code,%function
+camlComparisons__$2a_1_6_code:
+	r0 = r1
+	r0 *= r2
+	exit
+	.size camlComparisons__$2a_1_6_code,. - camlComparisons__$2a_1_6_code
+	.text
+	.globl	camlComparisons__$3c_2_7_code
+	.type camlComparisons__$3c_2_7_code,%function
+camlComparisons__$3c_2_7_code:
+	r0 = 1
+	if r1 s< r2 goto .L114
+	r1 = 0
+	goto .L115
+.L114:
+	r1 = 1
+.L115:
+	r1 <<= 1
+	r0 += r1
+	exit
+	.size camlComparisons__$3c_2_7_code,. - camlComparisons__$3c_2_7_code
+	.text
+	.globl	camlComparisons__bit_3_8_code
+	.type camlComparisons__bit_3_8_code,%function
+camlComparisons__bit_3_8_code:
+	r0 = r1
+	r0 s>>= 1
+	r0 *= r2
+	exit
+	.size camlComparisons__bit_3_8_code,. - camlComparisons__bit_3_8_code
+	.section syscall,"ax",@progbits
+	.globl	camlComparisons__comparisons_4_9_code
+	.type camlComparisons__comparisons_4_9_code,%function
+camlComparisons__comparisons_4_9_code:
+	r4 = camlComparisons__results_2 ll
+	r1 = 8
+	r0 = camlComparisons__numbers_0 ll
+	r1 += r0
+	r2 = *(u64 *)(r1 + 0)
+	r5 = *(u64 *)(r0 + 0)
+	if r5 == r2 goto .L444
+	r3 = 0
+	goto .L445
+.L444:
+	r3 = 1
+.L445:
+	if r5 != r2 goto .L446
+	r6 = 0
+	goto .L447
+.L446:
+	r6 = 1
+.L447:
+	r6 <<= 1
+	r3 += r6
+	if r5 s< r2 goto .L448
+	r6 = 0
+	goto .L449
+.L448:
+	r6 = 1
+.L449:
+	r6 <<= 2
+	r3 += r6
+	if r5 s> r2 goto .L450
+	r6 = 0
+	goto .L451
+.L450:
+	r6 = 1
+.L451:
+	r6 <<= 3
+	r3 += r6
+	if r5 s<= r2 goto .L452
+	r6 = 0
+	goto .L453
+.L452:
+	r6 = 1
+.L453:
+	r6 <<= 4
+	r3 += r6
+	if r5 s>= r2 goto .L454
+	r6 = 0
+	goto .L455
+.L454:
+	r6 = 1
+.L455:
+	r6 <<= 5
+	r3 += r6
+	if r5 < r2 goto .L456
+	r6 = 0
+	goto .L457
+.L456:
+	r6 = 1
+.L457:
+	r6 <<= 6
+	r3 += r6
+	if r5 > r2 goto .L458
+	r6 = 0
+	goto .L459
+.L458:
+	r6 = 1
+.L459:
+	r6 <<= 7
+	r3 += r6
+	if r5 <= r2 goto .L460
+	r6 = 0
+	goto .L461
+.L460:
+	r6 = 1
+.L461:
+	r6 <<= 8
+	r3 += r6
+	if r5 >= r2 goto .L462
+	r6 = 0
+	goto .L463
+.L462:
+	r6 = 1
+.L463:
+	r6 <<= 9
+	r3 += r6
+	if r2 == r5 goto .L464
+	r6 = 0
+	goto .L465
+.L464:
+	r6 = 1
+.L465:
+	r6 <<= 10
+	r3 += r6
+	if r2 != r5 goto .L466
+	r6 = 0
+	goto .L467
+.L466:
+	r6 = 1
+.L467:
+	r6 <<= 11
+	r3 += r6
+	if r2 s< r5 goto .L468
+	r6 = 0
+	goto .L469
+.L468:
+	r6 = 1
+.L469:
+	r6 <<= 12
+	r3 += r6
+	if r2 s> r5 goto .L470
+	r6 = 0
+	goto .L471
+.L470:
+	r6 = 1
+.L471:
+	r6 <<= 13
+	r3 += r6
+	if r2 s<= r5 goto .L472
+	r6 = 0
+	goto .L473
+.L472:
+	r6 = 1
+.L473:
+	r6 <<= 14
+	r3 += r6
+	if r2 s>= r5 goto .L474
+	r6 = 0
+	goto .L475
+.L474:
+	r6 = 1
+.L475:
+	r6 <<= 15
+	r3 += r6
+	if r2 < r5 goto .L476
+	r6 = 0
+	goto .L477
+.L476:
+	r6 = 1
+.L477:
+	r6 <<= 16
+	r3 += r6
+	if r2 > r5 goto .L478
+	r6 = 0
+	goto .L479
+.L478:
+	r6 = 1
+.L479:
+	r6 <<= 17
+	r3 += r6
+	if r2 <= r5 goto .L480
+	r6 = 0
+	goto .L481
+.L480:
+	r6 = 1
+.L481:
+	r6 <<= 18
+	r3 += r6
+	if r2 >= r5 goto .L482
+	r2 = 0
+	goto .L483
+.L482:
+	r2 = 1
+.L483:
+	r2 <<= 19
+	r3 += r2
+	r2 = 16
+	r2 += r0
+	r2 = *(u64 *)(r2 + 0)
+	if r5 == r2 goto .L484
+	r6 = 0
+	goto .L485
+.L484:
+	r6 = 1
+.L485:
+	r6 <<= 20
+	r3 += r6
+	if r5 != r2 goto .L486
+	r6 = 0
+	goto .L487
+.L486:
+	r6 = 1
+.L487:
+	r6 <<= 21
+	r3 += r6
+	if r5 s< r2 goto .L488
+	r6 = 0
+	goto .L489
+.L488:
+	r6 = 1
+.L489:
+	r6 <<= 22
+	r3 += r6
+	if r5 s> r2 goto .L490
+	r6 = 0
+	goto .L491
+.L490:
+	r6 = 1
+.L491:
+	r6 <<= 23
+	r3 += r6
+	if r5 s<= r2 goto .L492
+	r6 = 0
+	goto .L493
+.L492:
+	r6 = 1
+.L493:
+	r6 <<= 24
+	r3 += r6
+	if r5 s>= r2 goto .L494
+	r6 = 0
+	goto .L495
+.L494:
+	r6 = 1
+.L495:
+	r6 <<= 25
+	r3 += r6
+	if r5 < r2 goto .L496
+	r6 = 0
+	goto .L497
+.L496:
+	r6 = 1
+.L497:
+	r6 <<= 26
+	r3 += r6
+	if r5 > r2 goto .L498
+	r6 = 0
+	goto .L499
+.L498:
+	r6 = 1
+.L499:
+	r6 <<= 27
+	r3 += r6
+	if r5 <= r2 goto .L500
+	r6 = 0
+	goto .L501
+.L500:
+	r6 = 1
+.L501:
+	r6 <<= 28
+	r3 += r6
+	if r5 >= r2 goto .L502
+	r2 = 0
+	goto .L503
+.L502:
+	r2 = 1
+.L503:
+	r2 <<= 29
+	r2 += r3
+	*(u64 *)(r4 + 0) = r2
+	r2 = 8
+	r3 = r4
+	r3 += r2
+	r2 = *(u64 *)(r0 + 0)
+	if r2 == 3 goto .L504
+	r5 = 0
+	goto .L505
+.L504:
+	r5 = 1
+.L505:
+	if r2 != 3 goto .L506
+	r6 = 0
+	goto .L507
+.L506:
+	r6 = 1
+.L507:
+	r6 <<= 1
+	r5 += r6
+	if r2 s< 3 goto .L508
+	r6 = 0
+	goto .L509
+.L508:
+	r6 = 1
+.L509:
+	r6 <<= 2
+	r5 += r6
+	if r2 s> 3 goto .L510
+	r6 = 0
+	goto .L511
+.L510:
+	r6 = 1
+.L511:
+	r6 <<= 3
+	r5 += r6
+	if r2 s<= 3 goto .L512
+	r6 = 0
+	goto .L513
+.L512:
+	r6 = 1
+.L513:
+	r6 <<= 4
+	r5 += r6
+	if r2 s>= 3 goto .L514
+	r6 = 0
+	goto .L515
+.L514:
+	r6 = 1
+.L515:
+	r6 <<= 5
+	r5 += r6
+	if r2 < 3 goto .L516
+	r6 = 0
+	goto .L517
+.L516:
+	r6 = 1
+.L517:
+	r6 <<= 6
+	r5 += r6
+	if r2 > 3 goto .L518
+	r6 = 0
+	goto .L519
+.L518:
+	r6 = 1
+.L519:
+	r6 <<= 7
+	r5 += r6
+	if r2 <= 3 goto .L520
+	r6 = 0
+	goto .L521
+.L520:
+	r6 = 1
+.L521:
+	r6 <<= 8
+	r5 += r6
+	if r2 >= 3 goto .L522
+	r6 = 0
+	goto .L523
+.L522:
+	r6 = 1
+.L523:
+	r6 <<= 9
+	r5 += r6
+	if r2 == -7 goto .L524
+	r6 = 0
+	goto .L525
+.L524:
+	r6 = 1
+.L525:
+	r6 <<= 10
+	r5 += r6
+	if r2 != -7 goto .L526
+	r6 = 0
+	goto .L527
+.L526:
+	r6 = 1
+.L527:
+	r6 <<= 11
+	r5 += r6
+	if r2 s< -7 goto .L528
+	r6 = 0
+	goto .L529
+.L528:
+	r6 = 1
+.L529:
+	r6 <<= 12
+	r5 += r6
+	if r2 s> -7 goto .L530
+	r6 = 0
+	goto .L531
+.L530:
+	r6 = 1
+.L531:
+	r6 <<= 13
+	r5 += r6
+	if r2 s<= -7 goto .L532
+	r6 = 0
+	goto .L533
+.L532:
+	r6 = 1
+.L533:
+	r6 <<= 14
+	r5 += r6
+	if r2 s>= -7 goto .L534
+	r6 = 0
+	goto .L535
+.L534:
+	r6 = 1
+.L535:
+	r6 <<= 15
+	r5 += r6
+	if r2 < -7 goto .L536
+	r6 = 0
+	goto .L537
+.L536:
+	r6 = 1
+.L537:
+	r6 <<= 16
+	r5 += r6
+	if r2 > -7 goto .L538
+	r6 = 0
+	goto .L539
+.L538:
+	r6 = 1
+.L539:
+	r6 <<= 17
+	r5 += r6
+	if r2 <= -7 goto .L540
+	r6 = 0
+	goto .L541
+.L540:
+	r6 = 1
+.L541:
+	r6 <<= 18
+	r5 += r6
+	if r2 >= -7 goto .L542
+	r2 = 0
+	goto .L543
+.L542:
+	r2 = 1
+.L543:
+	r2 <<= 19
+	r5 += r2
+	r2 = *(u64 *)(r1 + 0)
+	if r2 == 3 goto .L544
+	r6 = 0
+	goto .L545
+.L544:
+	r6 = 1
+.L545:
+	r6 <<= 20
+	r5 += r6
+	if r2 != 3 goto .L546
+	r6 = 0
+	goto .L547
+.L546:
+	r6 = 1
+.L547:
+	r6 <<= 21
+	r5 += r6
+	if r2 s< 3 goto .L548
+	r6 = 0
+	goto .L549
+.L548:
+	r6 = 1
+.L549:
+	r6 <<= 22
+	r5 += r6
+	if r2 s> 3 goto .L550
+	r6 = 0
+	goto .L551
+.L550:
+	r6 = 1
+.L551:
+	r6 <<= 23
+	r5 += r6
+	if r2 s<= 3 goto .L552
+	r6 = 0
+	goto .L553
+.L552:
+	r6 = 1
+.L553:
+	r6 <<= 24
+	r5 += r6
+	if r2 s>= 3 goto .L554
+	r6 = 0
+	goto .L555
+.L554:
+	r6 = 1
+.L555:
+	r6 <<= 25
+	r5 += r6
+	if r2 < 3 goto .L556
+	r6 = 0
+	goto .L557
+.L556:
+	r6 = 1
+.L557:
+	r6 <<= 26
+	r5 += r6
+	if r2 > 3 goto .L558
+	r6 = 0
+	goto .L559
+.L558:
+	r6 = 1
+.L559:
+	r6 <<= 27
+	r5 += r6
+	if r2 <= 3 goto .L560
+	r6 = 0
+	goto .L561
+.L560:
+	r6 = 1
+.L561:
+	r6 <<= 28
+	r5 += r6
+	if r2 >= 3 goto .L562
+	r2 = 0
+	goto .L563
+.L562:
+	r2 = 1
+.L563:
+	r2 <<= 29
+	r2 += r5
+	*(u64 *)(r3 + 0) = r2
+	r2 = camlComparisons__flags_1 ll
+	r3 = 1
+	r0 = *(u64 *)(r0 + 0)
+	r1 = *(u64 *)(r1 + 0)
+	if r1 s< r0 goto .L564
+	r0 = 0
+	goto .L565
+.L564:
+	r0 = 1
+.L565:
+	r0 <<= 1
+	r0 += r3
+	*(u64 *)(r2 + 0) = r0
+	r0 = 16
+	r0 += r4
+	r1 = *(u64 *)(r2 + 0)
+	r1 s>>= 1
+	*(u64 *)(r0 + 0) = r1
+	r0 = 0
+	exit
+	.size camlComparisons__comparisons_4_9_code,. - camlComparisons__comparisons_4_9_code
+	.section license,"aw",@progbits
+	.ascii	"GPL\0"

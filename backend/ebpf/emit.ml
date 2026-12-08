@@ -62,6 +62,21 @@ let emit_condbranch (i : Linear.instruction) (test : Operation.test) lbl =
     D.define_label skip
   | Ifloattest _ -> unsupported "this test"
 
+let emit_comp (i : Linear.instruction) cmp rhs =
+  let res = reg i.res.(0) in
+  let set = L.create Text and finish = L.create Text in
+  ins "if %s %s %s goto %s" (reg i.arg.(0)) (comparison cmp) rhs (L.encode set);
+  ins "%s = 0" res;
+  ins "goto %s" (L.encode finish);
+  D.define_label set;
+  ins "%s = 1" res;
+  D.define_label finish
+
+let emit_shift_imm (i : Linear.instruction) op n =
+  let res = reg i.res.(0) and arg0 = reg i.arg.(0) in
+  if not (String.equal res arg0) then ins "%s = %s" res arg0;
+  ins "%s %s= %d" res op n
+
 let emit_instr (i : Linear.instruction) =
   match[@warning "-fragile-match"] i.desc with
   | Lprologue | Lepilogue_open | Lepilogue_close | Lreloadretaddr | Lend -> ()
@@ -82,10 +97,10 @@ let emit_instr (i : Linear.instruction) =
     ins "%s = %s" (mem addressing_mode (reg i.arg.(1))) (reg i.arg.(0))
   | Lop (Intop Iadd) -> emit_binop i "+"
   | Lop (Intop Imul) -> emit_binop i "*"
-  | Lop (Intop_imm (Iasr, n)) ->
-    let res = reg i.res.(0) and arg0 = reg i.arg.(0) in
-    if not (String.equal res arg0) then ins "%s = %s" res arg0;
-    ins "%s s>>= %d" res n
+  | Lop (Intop (Icomp cmp)) -> emit_comp i cmp (reg i.arg.(1))
+  | Lop (Intop_imm (Icomp cmp, n)) -> emit_comp i cmp (Int.to_string n)
+  | Lop (Intop_imm (Ilsl, n)) -> emit_shift_imm i "<<" n
+  | Lop (Intop_imm (Iasr, n)) -> emit_shift_imm i "s>>" n
   | Lcall_op (Lextcall { func; _ }) -> (
     match Ebpf_helpers.id func with
     | Some id -> ins "call %d" id

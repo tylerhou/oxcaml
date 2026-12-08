@@ -1,13 +1,17 @@
 open Cfg_selectgen_target_intf
 
-let is_immediate (_ : Operation.integer_operation) (_ : int) :
+let is_immediate (op : Operation.integer_operation) n : is_immediate_result =
+  match op with
+  | Icomp _ ->
+    Is_immediate
+      (Int32.to_int Int32.min_int <= n && n <= Int32.to_int Int32.max_int)
+  | Iadd | Isub | Imul | Imulh _ | Idiv _ | Imod _ | Iand | Ior | Ixor | Ilsl
+  | Ilsr | Iasr | Inot | Iclz | Ictz | Ipopcnt ->
+    Use_default
+
+let is_immediate_test (_ : Operation.integer_comparison) (_ : int) :
     is_immediate_result =
   Use_default
-
-let is_immediate_test (_ : Operation.integer_comparison) n : is_immediate_result
-    =
-  Is_immediate
-    (Int32.to_int Int32.min_int <= n && n <= Int32.to_int Int32.max_int)
 
 let is_simple_expr (_ : Cmm.expression) : is_simple_expr_result = Use_default
 

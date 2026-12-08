@@ -1,0 +1,38 @@
+--- clang
++++ ocaml
+@@ -1,20 +1,24 @@
+ == sections
++.text TEXT
++.data DATA
++.rel.data
++.data.s DATA
+ syscall TEXT
+ .relsyscall
+-.data DATA
+-.bss BSS
+ license DATA
+ == global symbols
+-D LICENSE
+-D a
+-D b
+-D c
+-T comparisons
+-B flag
+-B results
++T camlComparisons__$2a_1_6_code
++T camlComparisons__$2b_0_5_code
++T camlComparisons__$3c_2_7_code
++D camlComparisons__Pmakeblock_3
++T camlComparisons__bit_3_8_code
++T camlComparisons__comparisons_4_9_code
++D camlComparisons__flags_1
++D camlComparisons__numbers_0
++D camlComparisons__results_2
+ == license
+ GPL
+ == libbpf
+ map data
+-map bss
+-program comparisons
++map data_s
++program camlComparisons__comparisons_4_9_code

@@ -3,7 +3,8 @@ let tests =
     "external_call", "--nonzero-retval";
     "wide_const", "";
     "live_across_call", "";
-    "branches", "" ]
+    "branches", "";
+    "comparisons", "" ]
 
 let template =
   {|(rule

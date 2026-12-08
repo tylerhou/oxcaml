@@ -26,32 +26,31 @@ this one have the details.
 
    See `LIBBPF_PLAN.md`; `tests/*.libbpf.diff.expected` and
    `tests/*.run.diff.expected` track progress.
-2. **Comparisons as values** (`Icomp`). Conditional branches work, but a
-   comparison whose result is used as a value (e.g. a top-level
-   `let ( < ) x y = ...` returning a tagged `bool`) needs `Icomp` and a left
-   shift, and fails in emit.
-3. **Stack frames and spills** (`frame_required`, `frame_size`,
+2. **Stack frames and spills** (`frame_required`, `frame_size`,
    `slot_offset`, `initial_stack_offset`, `prologue_required`). Functions
-   with more than about 9 live values break, and helpers such as map lookups
+   with more than about 9 live values break (easy to hit: Cmm evaluates
+   operands right to left, so `let x = x + f () in let x = x + g () in ...`
+   computes every term before summing; `comparisons.ml` puts the
+   accumulator on the right to avoid it), and helpers such as map lookups
    take pointers to keys on the stack.
-4. **Maps** (BTF map definitions in a `.maps` section, pointer arguments to
+3. **Maps** (BTF map definitions in a `.maps` section, pointer arguments to
    helpers). Maps are how programs share data with user space and keep state
    per key, beyond `[@@static]` globals.
-5. **The rest of the integer instructions**: `-`, `&`, `|`, `^`, shifts,
+4. **The rest of the integer instructions**: `-`, `&`, `|`, `^`, shifts,
    division and modulo; two-address constraints in selection (the emit
    workaround is only correct for commutative operations); 32-bit
    immediates; the 16-bit offset range check.
-6. **Smaller loads and stores** (`u8`/`u16`/`u32`, sign extension). The
+5. **Smaller loads and stores** (`u8`/`u16`/`u32`, sign extension). The
    program context and packet data are mostly 32-bit or smaller fields.
-7. **`operation_supported` and `expression_supported`**, so unsupported OCaml
+6. **`operation_supported` and `expression_supported`**, so unsupported OCaml
    features (floats, allocation, atomics, ...) give a clear error during
    selection instead of a "not implemented" crash or a failure in emit.
-8. **OCaml-to-OCaml calls** (BPF-to-BPF: `loc_arguments`,
+7. **OCaml-to-OCaml calls** (BPF-to-BPF: `loc_arguments`,
    `loc_results_call`, `call` to a local function). Flambda's `-O3`
    inlining covers many cases until then.
-9. **32-bit helper results** (zero- and sign-extension), e.g.
+8. **32-bit helper results** (zero- and sign-extension), e.g.
    `bpf_get_prandom_u32`.
-10. **Proper target description** (a `BPF` architecture in `Target_system`,
+9. **Proper target description** (a `BPF` architecture in `Target_system`,
     `Config.architecture = "ebpf"`), for the arm64-flavored directives,
     symbol encoding and section flags. Not urgent while `llvm-mc` accepts the
     output.
@@ -121,8 +120,10 @@ counters).
   so there are no two-address constraints. eBPF ALU instructions are all
   `dst op= src`. Emit currently handles the three-address forms itself (see
   below), which is incomplete.
-- `is_immediate` is `Use_default`, so constants are loaded into registers
-  (`r3 = 3; r0 *= r3`) instead of used as 32-bit immediates (`r0 *= 3`).
+- `is_immediate` only accepts 32-bit immediates for comparisons (`Icomp`,
+  and conditional branches through the default `is_immediate_test`). Other
+  operations load constants into registers (`r3 = 3; r0 *= r3`) instead of
+  using 32-bit immediates (`r0 *= 3`).
 - `is_store_out_of_range`, `is_offset_out_of_range` are always `Within_range`.
   eBPF memory offsets are signed 16-bit; larger offsets would be emitted and
   rejected by the assembler.
@@ -137,12 +138,14 @@ counters).
   `Word_val`), `+` and `*`, moves, external calls (`call <name>`), `exit`,
   labels, `goto`, conditional branches (`Lcondbranch`, `Lcondbranch3`) and
   switches (as a chain of `if r == j goto`, since eBPF has no indirect
-  jumps), and `s>>=` by an immediate (needed to untag a `match` scrutinee).
+  jumps), comparisons as values (`Icomp`, as `if a op b goto set; rD = 0;
+  goto done; set: rD = 1; done:`, correct even when `rD` is an operand),
+  and `<<=`/`s>>=` by an immediate (to tag and untag `int`s).
   `Ieventest` has no single eBPF instruction (only `JSET`, jump if bits
   set), so it is `if r & 1 goto skip; goto L; skip:`. `Lcondbranch3` is an
   unsigned comparison with 1, as on amd64.
   Everything else fails with "eBPF: this instruction is unsupported": other
-  ALU operations, comparisons as values (`Icomp`), OCaml calls
+  ALU operations, OCaml calls
   and tail calls, sub-word loads/stores (`u8`/`u16`/`u32`, sign extension),
   `Ibswap`, `Csel`.
 - The `unit` argument of a helper with no arguments is still passed
@@ -258,6 +261,9 @@ counters).
   three result words, so the run diff compares clang's and our branch
   outcomes). `Itruetest`/`Ifalsetest` are not covered: a `bool` test
   compiles to a comparison with 1, and no other source was found.
+  `comparisons` (the same 60 comparisons as `branches`, used as values and
+  summed into result words; also a `bool` stored and reloaded through a
+  static field, and a standalone `let ( < )`).
 - Each test is a `.ml`/`.c` pair compiled with `-O3 -freestanding`, with
   checks, shown for `count_exec`:
   - `count_exec.s.expected`: our full assembly.
